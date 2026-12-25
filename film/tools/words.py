@@ -10,9 +10,13 @@ audio, script, out = sys.argv[1:4]
 toks = re.sub(r'\[[^\]]*\]', '', open(script).read()).split()
 norm = lambda w: re.sub(r'[^a-z0-9]', '', w.lower())
 model = WhisperModel('base.en', device='cpu', compute_type='int8')
-tmp = tempfile.mktemp(suffix='.wav')
+fd, tmp = tempfile.mkstemp(suffix='.wav')
+os.close(fd)
 subprocess.run([os.path.expanduser('~/repos/bulkhead-studio/bin/ffmpeg'), '-v', 'error', '-y', '-i', audio, '-ac', '1', '-ar', '16000', tmp], check=True)
-pcm, _sr = sf.read(tmp, dtype='float32')
+try:
+    pcm, _sr = sf.read(tmp, dtype='float32')
+finally:
+    os.unlink(tmp)
 segs, _ = model.transcribe(pcm, word_timestamps=True, initial_prompt='Bulkhead, IOMMU, GPU, Nemotron, SpacetimeDB, Sentry, Triage, Warden, Scribe')
 heard = [(w.word.strip(), w.start, w.end) for s in segs for w in s.words]
 # split heard acronyms like "GPU" / "IOMMU" / "DB" into letters to match "G. P. U." tokens

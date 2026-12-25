@@ -28,7 +28,7 @@ CONSOLE_OUT=$RUN/console-dist
 # The gateway only answers browsers from the console's origins (4317). If the console is moved with CLAURA_CONSOLE_PORT
 # (another dev server already owns 4317), tell the gateway; otherwise leave its default untouched.
 GW_ORIGINS=${CLAURA_GATEWAY_CONSOLE_ORIGINS:-}
-[ "$CONSOLE_PORT" != 4317 ] && GW_ORIGINS="http://localhost:$CONSOLE_PORT,http://127.0.0.1:$CONSOLE_PORT"
+[ "$CONSOLE_PORT" != 4317 ] && GW_ORIGINS="${GW_ORIGINS:+$GW_ORIGINS,}http://localhost:$CONSOLE_PORT,http://127.0.0.1:$CONSOLE_PORT"
 
 unset NODE_USE_SYSTEM_CA
 
@@ -76,8 +76,12 @@ print_features() {
 fail_and_stop() {
   bad "$1"
   [ -n "${2:-}" ] && [ -f "$2" ] && { info "last lines of $2:"; tail -n 15 "$2" | sed 's/^/         /'; }
-  info "stopping what was started"
-  "$DEMO_DIR/stop.sh" --quiet >/dev/null 2>&1
+  if [ "${GW_RUNNING:-0}" = 1 ] || [ "${CON_RUNNING:-0}" = 1 ]; then
+    info "leaving the already-running services alone (run demo/stop.sh to stop them)"
+  else
+    info "stopping what was started"
+    "$DEMO_DIR/stop.sh" --quiet >/dev/null 2>&1
+  fi
   exit 1
 }
 

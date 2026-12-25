@@ -43,12 +43,20 @@ function describe(e) {
   return out.join('\n')
 }
 
+// Only remove the lock if this process wrote it; a run that bailed out early must not free another run's lock.
+function releaseLock() {
+  try {
+    const l = JSON.parse(fs.readFileSync(LOCK, 'utf8') || '{}')
+    if (l.pid === process.pid) fs.rmSync(LOCK, { force: true })
+  } catch { /* no lock, or unreadable */ }
+}
+
 async function cleanup(opts = {}) {
   if (run.chrome && run.ownsChrome && !opts.keepChrome) { try { await run.chrome.stop() } catch (e) { log('chrome stop failed:', e.message) } }
   if (run.server) { try { await run.server.stop() } catch (e) { log('server stop failed:', e.message) } }
   run.chrome = null
   run.server = null
-  try { fs.rmSync(LOCK, { force: true }) } catch { /* ignore */ }
+  releaseLock()
 }
 
 function parseArgs(argv) {
@@ -340,6 +348,6 @@ const fatal = async (e, where) => {
 process.on('uncaughtException', (e) => fatal(e, 'uncaughtException'))
 process.on('unhandledRejection', (e) => fatal(e, 'unhandledRejection'))
 for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, async () => { console.error(`[shoot] ${sig}: cleaning up`); await cleanup(); process.exit(130) })
-process.on('exit', () => { try { fs.rmSync(LOCK, { force: true }) } catch { /* ignore */ } })
+process.on('exit', releaseLock)
 
 main().then((code) => process.exit(code), (e) => fatal(e, 'main'))
