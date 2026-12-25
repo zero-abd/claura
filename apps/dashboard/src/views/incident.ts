@@ -13,7 +13,7 @@ import {
   LAST_INCIDENT,
 } from "../script";
 import { AGENT_ICON, icon } from "../icons";
-import { hostLink, linkHosts } from "../hosts";
+import { esc, hostLink, linkHosts } from "../hosts";
 import { logoSVG } from "../logo";
 import { $, disc, setAttr, setHTML, setLinked, setText } from "../dom";
 import {
@@ -408,7 +408,7 @@ export const incident = {
 function row(t: string, src: string, msg: string, tone: string) {
   const el = document.createElement("div");
   el.className = `ln t-${tone}`;
-  el.innerHTML = `<span class="lt">${t}</span><span class="ls">${src}</span><span class="lm"></span>`;
+  el.innerHTML = `<span class="lt">${esc(t)}</span><span class="ls">${esc(src)}</span><span class="lm"></span>`;
   (el.querySelector(".lm") as HTMLElement).textContent = msg;
   return el;
 }

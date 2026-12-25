@@ -222,7 +222,7 @@ export const reports = {
             .map(
               (e) => `<article class="ev-card">
         <header><span class="r-ico">${icon("file")}</span><div><b>${esc(e.name)}</b><span>${esc(e.size)} · ${esc(e.collectedBy)} · ${fmtClock(e.collectedAt)}</span></div><span class="v-badge">${icon("hash")}Hash verified</span></header>
-        <dl class="ev-facts"><div><dt>SHA-256</dt><dd class="hash">${e.sha256}</dd></div><div><dt>Source</dt><dd>${esc(e.source)}</dd></div></dl>
+        <dl class="ev-facts"><div><dt>SHA-256</dt><dd class="hash">${esc(e.sha256)}</dd></div><div><dt>Source</dt><dd>${esc(e.source)}</dd></div></dl>
         <ol class="custody">${e.custody.map((c) => `<li><time>${fmtClock(c.at)}</time><b>${esc(c.action)}</b><span>${esc(c.who)}</span></li>`).join("")}</ol>
       </article>`,
             )

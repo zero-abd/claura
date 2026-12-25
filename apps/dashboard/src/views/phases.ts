@@ -1,4 +1,5 @@
 import { NIST_PHASES, PHASE, data, fmtClock, phaseFromLabel, type NistPhase, type Ts } from "../data";
+import { esc } from "../hosts";
 import { icon } from "../icons";
 
 // The NIST SP 800-61 phase tracker, shared by the Incident hero (compact rail) and the report (full stepper).
@@ -58,7 +59,7 @@ export function phaseStepperHTML(steps: PhaseStep[]): string {
             ? `Current · since ${s.enteredAt ? fmtClock(s.enteredAt) : "now"}`
             : `Done · ${s.enteredAt ? fmtClock(s.enteredAt) : ""}${s.endedAt ? ` to ${fmtClock(s.endedAt)}` : ""}`;
       return `<li data-s="${s.state}"><span class="pf-i">${s.state === "done" ? icon("check") : String(i + 1)}</span>
-        <b>${PHASE[s.phase].label}</b><p>${PHASE[s.phase].gloss}</p><em>${when}</em>${s.by && s.state !== "next" ? `<small>Set by ${s.by}</small>` : ""}</li>`;
+        <b>${PHASE[s.phase].label}</b><p>${PHASE[s.phase].gloss}</p><em>${when}</em>${s.by && s.state !== "next" ? `<small>Set by ${esc(s.by)}</small>` : ""}</li>`;
     })
     .join("")}</ol>`;
 }

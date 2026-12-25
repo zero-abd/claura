@@ -28,7 +28,7 @@ export function guestsFor(hall: number, rack: number, slot: number): number {
   return 6 + Math.floor(hash(hall, rack, slot, 7) * 5);
 }
 
-export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** One clickable host id. */
 export const hostLink = (id: string) => `<span class="host" role="link" data-host="${id}">${id}</span>`;

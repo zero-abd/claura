@@ -169,7 +169,7 @@ function personRow(p: Person, now: number): string {
       data().can.cancelEnrollment ? `<button type="button" class="row-act danger" data-act="cancel-code" data-ref="${refOf(p.code)}" data-target="cancel-code:${slug(p.name)}">Cancel</button>` : ""
     }`;
   } else if (p.kind === "operator" && p.active && !p.self && !lastAdmin) {
-    actions = `<button type="button" class="row-act danger${confirming ? " armed" : ""}" data-act="revoke" data-key="${p.key}" data-target="revoke:${p.name}">${confirming ? "Confirm revoke" : "Revoke"}</button>`;
+    actions = `<button type="button" class="row-act danger${confirming ? " armed" : ""}" data-act="revoke" data-key="${p.key}" data-target="revoke:${esc(p.name)}">${confirming ? "Confirm revoke" : "Revoke"}</button>`;
   } else if (p.self) actions = `<span class="you">You</span>`;
 
   const body = `<div class="ac-body">
