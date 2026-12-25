@@ -196,7 +196,7 @@ export class LiveSource implements DataSource {
 
   private conn: DbConnection | null = null; // the connection the views read from: the last one that finished syncing
   private wire: DbConnection | null = null; // the connection writes go through
-  private latest: DbConnection | null = null; // the connection most recently started, connected or not
+  private startedConn: DbConnection | null = null; // the connection most recently started, connected or not
   private idHex = "";
   private applied = false;
   private snapPending = true;
@@ -274,12 +274,12 @@ export class LiveSource implements DataSource {
       .onConnect((c, identity, token) => this.onConnect(c, hexOf(identity), token, stored))
       .onConnectError((_c, e) => this.onFail(`could not connect: ${errText(e)}`))
       .onDisconnect((_c, e) => {
-        if (mine !== this.latest) return; // a connection we already replaced (forgetIdentity)
+        if (mine !== this.startedConn) return; // a connection we already replaced (forgetIdentity)
         if (this.wire === mine) this.wire = null;
         this.onFail(e ? `connection lost: ${errText(e)}` : "connection closed");
       })
       .build();
-    this.latest = mine;
+    this.startedConn = mine;
   }
   private onConnect(c: DbConnection, idHex: string, token: string, stored: string | undefined) {
     this.idHex = idHex;
