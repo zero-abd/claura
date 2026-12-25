@@ -16,7 +16,7 @@ const SERVER = process.env.TEST_SERVER ?? 'local';
 const URI = process.env.TEST_URI ?? 'ws://127.0.0.1:3000';
 const DB = process.env.TEST_DB ?? 'claura';
 const SMOKE = process.argv.includes('--smoke');
-const CLI = process.env.SPACETIME ?? '/Users/abd/.local/bin/spacetime';
+const CLI = process.env.SPACETIME ?? 'spacetime';
 
 const code = (tag: string) => `TEST-${tag}-${randomBytes(10).toString('hex')}`;
 

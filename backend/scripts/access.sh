@@ -21,7 +21,7 @@ URI=$(getvar CLAURA_STDB_URI); URI=${URI:-ws://127.0.0.1:3000}
 DB=$(getvar CLAURA_STDB_DB);   DB=${DB:-claura}
 case "$URI" in *maincloud*) SERVER=maincloud ;; *) SERVER=http://${URI#ws://} ;; esac
 call() { "$S" call --server "$SERVER" "$DB" "$@" 2>&1 | grep -v WARNING || true; }
-js() { printf '"%s"' "$1"; }
+js() { local s=${1//\\/\\\\}; printf '"%s"' "${s//\"/\\\"}"; }
 
 cmd=${1:-}; shift || true
 case "$cmd" in
