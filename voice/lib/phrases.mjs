@@ -105,7 +105,6 @@ export function lookupPhrase(text, lang) {
   const hit = TABLE.get(key(text));
   return hit ? hit[lang] ?? null : null;
 }
-export const PHRASE_COUNT = TABLE.size;
 
 // Short spoken replies used by guards and the rules fallback.
 export const MISC = {

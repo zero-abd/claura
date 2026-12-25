@@ -289,7 +289,6 @@ function loadXtermCss() {
     const l = document.createElement('link');
     l.rel = 'stylesheet';
     l.href = url('/vendor/xterm.css');
-    l.dataset.claura_xterm = '1';
     l.setAttribute('data-claura-xterm', '1');
     l.onload = () => resolve();
     l.onerror = () => resolve();

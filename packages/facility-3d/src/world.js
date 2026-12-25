@@ -30,8 +30,6 @@ const tmpP = new THREE.Vector3();
 const tmpS = new THREE.Vector3();
 const ID_Q = new THREE.Quaternion();
 
-// ------------------------------------------------------------------ palettes
-
 const PAL = {
   iso: {
     bg: '#06080c',
@@ -47,8 +45,6 @@ const PAL = {
     label: '#e9eef6',
   },
 };
-
-// ------------------------------------------------------------------ small builders
 
 class LineBank {
   constructor() { this.p = []; this.c = []; }
@@ -191,8 +187,6 @@ const WIRE_FS = /* glsl */`
     #include <colorspace_fragment>
   }`;
 
-// ------------------------------------------------------------------ world
-
 export function buildWorld({ look = 'iso', lineWidth = 1.25 } = {}) {
   const ISO = look === 'iso';
   const P = ISO ? PAL.iso : PAL.lumen;
@@ -212,7 +206,6 @@ export function buildWorld({ look = 'iso', lineWidth = 1.25 } = {}) {
     return m;
   };
 
-  // ---------------------------------------------------------------- lights
   let keyLight = null, orangeLight = null, haloLight = null;
   if (ISO) {
     scene.add(new THREE.AmbientLight(0xffffff, 0.55 * Math.PI));
@@ -245,7 +238,6 @@ export function buildWorld({ look = 'iso', lineWidth = 1.25 } = {}) {
     scene.add(orangeLight);
   }
 
-  // ---------------------------------------------------------------- materials
   const polyOff = { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };
   const M = {};
   if (ISO) {
@@ -285,7 +277,6 @@ export function buildWorld({ look = 'iso', lineWidth = 1.25 } = {}) {
   const bank = new LineBank(); // static hairlines (iso only)
   const cLine = new THREE.Color(P.line), cDim = new THREE.Color(P.lineDim), cFaint = new THREE.Color(P.lineFaint), cHi = new THREE.Color(P.lineHot);
 
-  // ---------------------------------------------------------------- plinth + halls + hub
   const plinthH = PLINTH.depth;
   addMesh(solidBox(PLINTH.hx * 2, plinthH, PLINTH.hz * 2, 0.16), M.plinth, 0, -plinthH / 2, 0);
   if (ISO) {
@@ -302,7 +293,6 @@ export function buildWorld({ look = 'iso', lineWidth = 1.25 } = {}) {
     track(top.geometry); track(top.material);
   }
 
-  // halls
   for (const id of HALL_IDS) {
     const [hx, hz] = HALL_CENTERS[id];
     addMesh(solidBox(HALL.len, SLAB_Y, HALL.wid, 0.05), M.slab, hx, SLAB_Y / 2, hz, { cast: false });
@@ -349,13 +339,11 @@ export function buildWorld({ look = 'iso', lineWidth = 1.25 } = {}) {
     masts.forEach(([mx, mz], i) => bank.seg([mx, hubTop, mz], [mx, hubTop + 0.9 + (i % 2) * 0.35, mz], cLine));
   }
 
-  // ---------------------------------------------------------------- racks (instanced)
   const N = RACKS.length;
   const rackGeo = ISO ? new THREE.BoxGeometry(RACK.w, RACK.h, RACK.d) : new RoundedBoxGeometry(RACK.w, RACK.h, RACK.d, 3, 0.022);
   track(rackGeo);
   const rackMesh = new THREE.InstancedMesh(rackGeo, M.rack, N);
   rackMesh.castShadow = !ISO; rackMesh.receiveShadow = !ISO; rackMesh.frustumCulled = false;
-  const rackCol = new Float32Array(N * 3).fill(1);
   RACKS.forEach((r, i) => {
     tmpM.makeTranslation(r.x, SLAB_Y + RACK.h / 2, r.z);
     rackMesh.setMatrixAt(i, tmpM);
@@ -378,7 +366,6 @@ export function buildWorld({ look = 'iso', lineWidth = 1.25 } = {}) {
     root.add(blades);
   }
 
-  // rack hairlines
   if (ISO) {
     for (const r of RACKS) {
       const x0 = r.x - RACK.w / 2, x1 = r.x + RACK.w / 2, z0 = r.z - RACK.d / 2, z1 = r.z + RACK.d / 2;
@@ -393,7 +380,6 @@ export function buildWorld({ look = 'iso', lineWidth = 1.25 } = {}) {
     }
   }
 
-  // ---------------------------------------------------------------- B14 host chassis + bay
   const zf14 = frontZ(B14);
   const chTop = bladeY(HOST.blades[0]) - BLADE_H / 2 + 0.008, chBot = bladeY(HOST.blades[2]) + BLADE_H / 2 - 0.008;
   const chassisH = chBot - chTop;
@@ -499,7 +485,6 @@ export function buildWorld({ look = 'iso', lineWidth = 1.25 } = {}) {
   root.add(cells);
   const cellRate = cellMeta.map((m, i) => 0.22 + 0.95 * hash01(m.id ?? i, 7));
 
-  // ---------------------------------------------------------------- wires (link + conduits), pulses
   const wireUniforms = (color, base, pulse, freq, dir, glow = 0, r0 = 0.02) => ({
     uR0: { value: r0 }, uK: { value: 1 }, uColor: { value: color.clone() }, uA: { value: 0 }, uB: { value: 1 }, uT: { value: 0 }, uGlow: { value: glow },
     uBase: { value: base }, uPulse: { value: pulse }, uFreq: { value: freq }, uDir: { value: dir },
@@ -561,7 +546,6 @@ export function buildWorld({ look = 'iso', lineWidth = 1.25 } = {}) {
   sealRing.position.set(B14.x, SLAB_Y + 0.035, B14.z + 0.3);
   sealRing.material.uniforms.uColor.value.copy(GREEN);
 
-  // ---------------------------------------------------------------- doors (bulkhead plates), lid, aura ring + seal bar
   const finH = 2.55, finT = 0.05, finLen = 1.5, finZc = B14.z + 0.25;
   const hazTex = track(hazardTexture());
   const plates = [];
@@ -626,7 +610,7 @@ export function buildWorld({ look = 'iso', lineWidth = 1.25 } = {}) {
   ringShape.absarc(-21 * MU, 0, 111 * MU, alpha, Math.PI * 2 - alpha, false); // far side of the C, down to the lower tip
   ringShape.absarc(capC[0] * MU, -capC[1] * MU, 7.64 * MU, ang([capC[0], -capC[1]], Bp), ang([capC[0], -capC[1]], D), false); // lower round cap
   ringShape.absarc(0, 0, 78 * MU, -36 * DEG, -324 * DEG, true); // the socket
-  ringShape.absarc(capC[0] * MU, capC[1] * MU, 7.64 * MU, ang(capC, E), ang(capC, A) + (ang(capC, A) < ang(capC, E) ? 0 : 0), false); // upper round cap
+  ringShape.absarc(capC[0] * MU, capC[1] * MU, 7.64 * MU, ang(capC, E), ang(capC, A), false); // upper round cap
   ringShape.closePath();
   const ringDepth = 0.1;
   const ringGeo = track(new THREE.ExtrudeGeometry(ringShape, { depth: ringDepth, bevelEnabled: !ISO, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 2, curveSegments: 72 }));
@@ -664,8 +648,6 @@ export function buildWorld({ look = 'iso', lineWidth = 1.25 } = {}) {
     orbPivot.add(ob.build(orbLineMat, false));
   }
 
-
-  // ---------------------------------------------------------------- guest particles
   const rng = mulberry32(0xc1a02a);
   const guests = MIGRATION.map((m, k) => {
     const c = hostCellPos(m.cell);
@@ -691,7 +673,6 @@ export function buildWorld({ look = 'iso', lineWidth = 1.25 } = {}) {
   const guestHalos = guests.map(() => mkSprite(ICE, 1.15, 0, 0, 0));
   const landFlash = guests.map(() => mkSprite(ICE, 1.3, 0, 0, 0));
 
-  // ---------------------------------------------------------------- labels
   const labels = [];
   const labelCache = new Map();
   const FONT = '-apple-system, "SF Pro Display", "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif';
@@ -803,7 +784,6 @@ export function buildWorld({ look = 'iso', lineWidth = 1.25 } = {}) {
     scene.add(sh); track(sg); track(sm);
   }
 
-  // static hairlines
   let staticLines = null;
   if (ISO) {
     const mat = lineMat({ vertexColors: true });
@@ -859,18 +839,13 @@ export function buildWorld({ look = 'iso', lineWidth = 1.25 } = {}) {
     return { host: hostId(r, blade), hall: r.hall, rack: r.id, rackIndex: r.index, blade, point: [h.point.x, h.point.y, h.point.z] };
   }
 
-  // ---------------------------------------------------------------- per-frame update
   const keep = (v) => (v < 0 ? 0 : v);
   const bez = new THREE.Vector3();
-  const hubC = new THREE.Color();
-  const dirOut = new THREE.Vector3(1, 0, 0);
 
   function update(frame, view) {
     const { ch, T, bgTransparent } = frame;
     const H = view.H;
-    const hotCol = ORANGE;
 
-    // --- B14 body tint + glow shell
     const level = SLAB_Y + (RACK.h + 0.05) * (1 - ch.drain);
     const slowPulse = 0.5 + 0.5 * Math.sin((Math.PI * 2 * T) / 2.6 - 1.2);
     const fast = 0.5 + 0.5 * Math.sin(T * 7.0);
@@ -884,14 +859,13 @@ export function buildWorld({ look = 'iso', lineWidth = 1.25 } = {}) {
     rackMesh.instanceColor.needsUpdate = true;
     if (ISO) {
       hotLineMat.opacity = clamp(hot * 1.05, 0, 1);
-      hotLineMat.color.copy(ORANGE).lerp(GREEN, ch.green * 0.0);
+      hotLineMat.color.copy(ORANGE);
       hostLineMat.opacity = clamp(ch.hyp * 1.0, 0, 1);
     }
     // hub shell
     const hubHot = ch.mgmt * (0.75 + 0.25 * fast);
     hubShell.material.uniforms.uHot.value = hubHot; hubShell.material.uniforms.uT.value = T; hubShell.visible = hubHot > 0.004;
 
-    // --- glows
     floorGlow.material.opacity = clamp(hot, 0, 1.5) * (ISO ? 0.5 : 0.95);
     floorGlow.visible = floorGlow.material.opacity > 0.003;
     hubGlowPlane.material.opacity = hubHot * (ISO ? 0.4 : 0.8); hubGlowPlane.visible = hubGlowPlane.material.opacity > 0.003;
@@ -900,11 +874,9 @@ export function buildWorld({ look = 'iso', lineWidth = 1.25 } = {}) {
     hubHalo.material.opacity = hubHot * (ISO ? 0.2 : 0.3); hubHalo.visible = hubHalo.material.opacity > 0.003;
     vmHalo.material.opacity = ch.sus * (0.55 + 0.35 * fast) * (ISO ? 0.8 : 0.9);
     vmHalo.visible = vmHalo.material.opacity > 0.003;
-    if (orangeLight) orangeLight.intensity = (hot * 26 + 0) * (0.92 + 0.08 * fast);
+    if (orangeLight) orangeLight.intensity = hot * 26 * (0.92 + 0.08 * fast);
 
-    // --- LED cells
     const dim = 1 - 0.85 * ch.d3; // B14's own shimmer freezes as it is isolated
-    const sealTone = hubC.copy(GREEN);
     for (let i = 0; i < cellMeta.length; i++) {
       const m = cellMeta[i];
       let r, g, b;
@@ -945,7 +917,6 @@ export function buildWorld({ look = 'iso', lineWidth = 1.25 } = {}) {
           const kk = ISO ? 0.5 : 0.62;
           r = cool.r * a * kk + tint * 0.5; g = cool.g * a * kk + tint * 0.16; b = cool.b * a * kk;
         }
-        if (m.vm === SUSPECT_CELL && ch.green > 0.01) { /* sealed: stays dark */ }
       } else {
         // landing slot on C05 / C12
         const gk = guests[m.k];
@@ -963,7 +934,6 @@ export function buildWorld({ look = 'iso', lineWidth = 1.25 } = {}) {
     }
     cells.instanceColor.needsUpdate = true; cells.instanceMatrix.needsUpdate = true;
 
-    // --- wires
     const lu = linkU;
     lu.uA.value = ch.linkA; lu.uB.value = ch.linkB; lu.uT.value = T;
     const lg = linkGU; lg.uA.value = ch.linkA; lg.uB.value = ch.linkB; lg.uT.value = T;
@@ -983,7 +953,6 @@ export function buildWorld({ look = 'iso', lineWidth = 1.25 } = {}) {
       lg.uK.value = clamp((ISO ? 6.5 : 9) / view.ppm / (linkRadius * 4.5), 0.1, 3);
     }
 
-    // --- pulse rings
     const period = 2.4;
     for (let j = 0; j < 3; j++) {
       const ph = (((ch.pc / period + j / 3) % 1) + 1) % 1;
@@ -1004,8 +973,6 @@ export function buildWorld({ look = 'iso', lineWidth = 1.25 } = {}) {
       sealRing.visible = al > 0.004;
     }
 
-    // --- plates
-    const lerpCol = (c) => tmpC.copy(ORANGE).lerp(GREEN, ch.green * 0.85);
     const setPlate = (p, pos) => {
       p.g.position.copy(p.base).add(pos);
     };
@@ -1019,7 +986,6 @@ export function buildWorld({ look = 'iso', lineWidth = 1.25 } = {}) {
     for (const [p, d, e] of plateVals) {
       const moving = d > 0.001 && d < 0.999 ? 1 : 0;
       const seated = d >= 0.999 ? 1 : 0;
-      const slam = Math.exp(-Math.pow((d - 1) * 0 + 0, 2));
       p.g.visible = (p === lid ? ch.lid > 0.001 : d > 0.001) || false;
       const glow = moving * 1.0 + seated * (0.45 + 0.15 * ch.appr * slowPulse);
       const colr = tmpC.copy(ORANGE).lerp(GREEN, ch.green * 0.9);
@@ -1061,8 +1027,6 @@ export function buildWorld({ look = 'iso', lineWidth = 1.25 } = {}) {
       }
     }
 
-
-    // --- guests
     for (let k = 0; k < guests.length; k++) {
       const gk = guests[k];
       const u = clamp((ch.mig - gk.delay) / gk.dur);

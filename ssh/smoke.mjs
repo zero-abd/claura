@@ -18,12 +18,11 @@ import WebSocket from 'ws';
 import { knownHostsLine } from './lib/ca.mjs';
 import { sshArgs } from './lib/session.mjs';
 import { GENESIS, Ledger } from './lib/ledger.mjs';
-import { canonicalJson } from './lib/util.mjs';
+import { canonicalJson, sleep } from './lib/util.mjs';
 import { mount } from './server.mjs';
 
 const execFileP = promisify(execFile);
 const T0 = Date.now();
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const sha256 = (b) => createHash('sha256').update(b).digest('hex');
 
 // ------------------------------------------------------------------ tiny test harness

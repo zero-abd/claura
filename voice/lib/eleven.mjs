@@ -101,7 +101,6 @@ export function createEleven({ apiKey, log, baseUrl = BASE, fetchImpl = globalTh
       return Buffer.from(await res.arrayBuffer());
     },
 
-    /** Speech to text with Scribe. */
     async stt({ buffer, mime = 'audio/webm', modelId = MODELS.stt, languageCode, timeout = 60000 }) {
       const form = new FormData();
       form.append('model_id', modelId);
@@ -115,7 +114,6 @@ export function createEleven({ apiKey, log, baseUrl = BASE, fetchImpl = globalTh
       return { text: String(j.text ?? '').trim(), languageCode: j.language_code ?? null, languageProbability: j.language_probability ?? null };
     },
 
-    /** Sound effects (the alert sting). */
     async sfx({ text, durationSeconds = 1.6, promptInfluence = 0.6, outputFormat = 'mp3_44100_128', timeout = 45000 }) {
       const res = await call(`/v1/sound-generation?output_format=${outputFormat}`, {
         method: 'POST',
@@ -130,10 +128,6 @@ export function createEleven({ apiKey, log, baseUrl = BASE, fetchImpl = globalTh
     async voices() {
       const j = await (await call('/v1/voices', { timeout: 15000 })).json();
       return (j.voices ?? []).map((v) => ({ id: v.voice_id, name: String(v.name ?? '').split(' - ')[0], label: v.name, category: v.category }));
-    },
-    async models() {
-      const j = await (await call('/v1/models', { timeout: 15000 })).json();
-      return (Array.isArray(j) ? j : []).map((m) => ({ id: m.model_id, tts: !!m.can_do_text_to_speech }));
     },
     async subscription() {
       const j = await (await call('/v1/user/subscription', { timeout: 15000 })).json();

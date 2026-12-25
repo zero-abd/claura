@@ -99,7 +99,6 @@ export const psStart = (ms, nowMs) => {
 
 export const dayName = (ms) => DAYS[new Date(ms).getUTCDay()];
 
-export const pad = (s, n) => String(s).padEnd(n);
 export const lpad = (s, n) => String(s).padStart(n);
 
 /** "up 38 days,  4:12" */

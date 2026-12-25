@@ -6,7 +6,7 @@
 // ctx: { w: world, fs: Vfs, sh: shell state, mode: 'forensic' | 'ops', cols, tty, now }
 import { createHash } from 'node:crypto';
 import * as F from './fmt.mjs';
-import { EVIDENCE, GUESTS, INCIDENT_ID, SUSPECT_VM, MGMT_IP, hexOf, uuidOf } from './world.mjs';
+import { MGMT_IP, uuidOf } from './world.mjs';
 
 export const DENY_RO = 'denied by Claura policy: forensic read-only session';
 export const DENY_OPS = 'denied by Claura policy: not in the operator allowlist for this session';
@@ -81,7 +81,6 @@ function readInputs(c, files, stdin, cmd) {
   return { inputs: out, err };
 }
 
-// ---------------------------------------------------------------------------------------- basics
 const help = (c) => {
   const ro = c.mode === 'forensic';
   const head = `Claura host shell on ${c.w.hostId}  ·  ${ro ? 'FORENSIC READ-ONLY session' : 'OPERATOR session (read-only diagnostics + /tmp scratch)'}`;
@@ -243,7 +242,6 @@ const falseCmd = () => ({ code: 1 });
 const sleep = (c, args) => ok();
 const clear = () => ok('\x1b[H\x1b[2J\x1b[3J');
 
-// ---------------------------------------------------------------------------------------- files
 function lsLine(c, name, node, human) {
   const typeCh = node.type === 'd' ? 'd' : '-';
   const size = c.fs.sizeOf(node);
@@ -658,15 +656,12 @@ const find = (c, args) => {
   return { out: unlines(out), err, code: err ? 1 : 0 };
 };
 
-// ---------------------------------------------------------------------------------------- system views
 const u8 = (u) => (u.length > 8 ? `${u.slice(0, 7)}+` : u).padEnd(8);
 const trunc = (line, c, full) => (c.tty && !full && line.length > c.cols ? line.slice(0, c.cols) : line);
-const cpuTime = (t) => t;
 
 const ps = (c, args) => {
   const a = args.join(' ');
   const wide = /\bww?\b|-ww?|\bw\b/.test(a) || /-ww/.test(a);
-  const mine = c.w.procs.filter((p) => p.user === c.w.user && p.tty !== '?');
   let rows;
   let header;
   let fmt;
@@ -737,7 +732,6 @@ const free = (c, args) => {
   const m = c.w.mem;
   const unit = args.includes('-m') ? 1024 : args.includes('-g') ? 1024 ** 2 : 1;
   const h = args.includes('-h') || args.includes('--human');
-  const f = (kib) => (h ? F.humanSize(kib * 1024).replace(/([KMGT])$/, 'i').replace(/^(.*)i$/, (_, x) => x) : String(Math.floor(kib / unit)));
   const hs = (kib) => (h ? `${(kib / 1024 / 1024).toFixed(1)}Gi` : String(Math.floor(kib / unit)));
   const cell = (v) => hs(v).padStart(h ? 11 : 12);
   return ok([
@@ -809,7 +803,6 @@ const lspci = (c) => {
   return ok(unlines(['00:00.0 Host bridge: Intel Corporation Device 1bbf (rev 07)', ...g, '81:00.0 Ethernet controller: Mellanox Technologies MT2892 Family [ConnectX-6 Dx]', '81:00.1 Ethernet controller: Mellanox Technologies MT2892 Family [ConnectX-6 Dx]', 'a1:00.0 Non-Volatile memory controller: Samsung Electronics Co Ltd NVMe SSD Controller PM9A1/PM9A3/980PRO']));
 };
 
-// ---------------------------------------------------------------------------------------- incident tools
 const dmesg = (c, args) => {
   if (args.some((a) => ['-c', '-C', '--clear', '--read-clear', '-D', '-E', '-n', '--console-level'].includes(a))) return fail(denial(c, 'dmesg'));
   const human = args.some((a) => /^-[a-zA-Z]*T/.test(a) || a === '--ctime');
@@ -1032,5 +1025,3 @@ export const COMMANDS = {
   ps, top, df, free, ip, ss, lsmod, lspci, dmesg, journalctl, virsh, 'nvidia-smi': nvidia_smi, systemctl, ipmitool,
 };
 export const BUILTIN_NAMES = new Set(['cd', 'exit', 'logout', 'export', 'pwd', 'history', 'type', 'unset', 'alias', 'set', 'read', 'return', 'test', '[', 'command']);
-
-export { hexOf, EVIDENCE, GUESTS, INCIDENT_ID, SUSPECT_VM };

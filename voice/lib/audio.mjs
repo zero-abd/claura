@@ -19,14 +19,6 @@ export function silentMp3(seconds = 1) {
   return buf;
 }
 
-/** True when the buffer starts like an MP3 (ID3 tag or an MPEG audio frame sync). */
-export function isMp3(buf) {
-  if (!buf || buf.length < 4) return false;
-  if (buf[0] === 0x49 && buf[1] === 0x44 && buf[2] === 0x33) return true; // "ID3"
-  return buf[0] === 0xff && (buf[1] & 0xe0) === 0xe0;
-}
-export const isWav = (buf) => !!buf && buf.length > 12 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WAVE';
-
 /** Rough speaking time for mock audio: about 15 characters per second. */
 export const estimateSeconds = (text) => Math.min(20, Math.max(0.8, String(text ?? '').length / 15));
 

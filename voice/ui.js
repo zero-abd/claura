@@ -43,7 +43,6 @@ const keep = {
   set(k, v) { try { localStorage.setItem(`claura.voice.${k}`, v); } catch { /* storage may be blocked */ } },
 };
 
-// ------------------------------------------------------------------ state + events
 const S = {
   state: 'idle', // idle | listening | transcribing | thinking | speaking | error
   mode: null, // ask | brief | say
@@ -79,7 +78,6 @@ function setState(next, patch = {}) {
   renderAll();
 }
 
-// ------------------------------------------------------------------ run control (everything is interruptible)
 let runId = 0;
 let abortCtl = null;
 let mic = null; // {stream, rec, chunks, an, src, startedAt, timer, max}
@@ -115,7 +113,6 @@ function releaseMic(discard) {
   try { m.stream?.getTracks().forEach((t) => t.stop()); } catch { /* ignore */ }
 }
 
-// ------------------------------------------------------------------ audio engine
 let ac = null;
 function audioCtx() {
   if (ac) return ac;
@@ -206,7 +203,6 @@ function speakLocal(text, lang, run) {
   });
 }
 
-// ------------------------------------------------------------------ http
 async function api(path, init = {}) {
   let res;
   try {
@@ -225,7 +221,6 @@ async function api(path, init = {}) {
 const stageHint = () => (S.stage ? { stage: S.stage } : document.body?.dataset?.phase ? { phase: document.body.dataset.phase } : {});
 const jsonInit = (body, signal) => ({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal });
 
-// ------------------------------------------------------------------ speaking a clip (shared by say / brief / ask)
 async function playClip(url, text, run, { lang = S.lang } = {}) {
   // The server returns path-only clip URLs (/api/voice/audio/x.mp3); cfg.base may carry an origin. Strip whichever prefix matches.
   const u = String(url);
@@ -257,7 +252,6 @@ async function speakText(text, run, lang, { fallbackOnly = false } = {}) {
   await speakLocal(text, lang, run);
 }
 
-// ------------------------------------------------------------------ public actions
 async function say(text, opts = {}) {
   const t = String(text ?? '').trim();
   if (!t) return;
@@ -426,7 +420,6 @@ async function consumeAsk(res, run) {
     if (!run.live()) return;
     switch (evt.type) {
       case 'transcript':
-        if (evt.lang && isLang(evt.lang) && evt.lang !== S.lang) { /* answers follow the spoken language; the chip choice is for briefs */ }
         setState('thinking', { label: 'Thinking', transcript: evt.transcript || '' });
         emit('transcript', { text: evt.transcript, lang: evt.lang });
         break;
@@ -502,7 +495,6 @@ function scheduleHide(ms) {
   hideTimer = setTimeout(() => { if (S.state === 'idle' || S.state === 'error') hud?.hide(); }, ms);
 }
 
-// ------------------------------------------------------------------ brief source: explicit, provider, or the War Room card on screen
 function scrapeBrief() {
   const root = document.querySelector('.wr-brief') || document.querySelector('[data-act="play-brief"]')?.closest('section, article, .glass, div');
   if (!root) return null;
@@ -522,7 +514,6 @@ function resolveBriefSource() {
   return scrapeBrief();
 }
 
-// ------------------------------------------------------------------ rendering
 const ICON = {
   mic: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>',
   stop: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="3"/></svg>',
@@ -705,7 +696,6 @@ const h = (tag, props = {}, ...kids) => {
 const fmtTime = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 const themeOf = (t) => (t === 'light' || t === 'auto' ? t : 'dark');
 
-// ------------------------------------------------------------------ waveform
 function createWave(canvas) {
   const g = canvas.getContext('2d');
   const buf = new Uint8Array(512);
@@ -784,7 +774,6 @@ function createWave(canvas) {
   };
 }
 
-// ------------------------------------------------------------------ HUD
 let hud = null;
 const renderers = new Set();
 function renderAll() { for (const r of renderers) r(); }
@@ -864,7 +853,6 @@ function createHud() {
     const live = S.state !== 'idle' || S.mode !== null;
     if (!el.classList.contains('on') && !live) return;
     el.dataset.state = S.state;
-    dot.setAttribute('data-s', S.state);
     label.textContent = S.state === 'idle' ? (S.mode === 'brief' ? 'Brief' : S.mode === 'ask' ? 'Claura' : 'Voice') : S.state === 'error' ? S.label || 'Voice unavailable' : S.label || S.state;
     chips.hidden = S.mode !== 'brief';
     for (const b of chips.children) b.setAttribute('aria-checked', String(b.dataset.lang === S.lang));
@@ -943,7 +931,6 @@ function ensureHud() {
   return hud;
 }
 
-// ------------------------------------------------------------------ the optional "Voice" panel
 export function mountUI(container, opts = {}) {
   if (!container) throw new Error('mountUI(container): container is required');
   if (opts.base) cfg.base = String(opts.base).replace(/\/+$/, '');
@@ -1029,7 +1016,6 @@ export function mountUI(container, opts = {}) {
     mic.setAttribute('aria-pressed', String(S.state === 'listening'));
     mic.innerHTML = S.state === 'listening' ? ICON.stop : ICON.mic;
     for (const b of seg.children) b.setAttribute('aria-checked', String(b.dataset.lang === S.lang));
-    play.disabled = false;
   };
   renderers.add(draw);
   void refresh();
@@ -1043,7 +1029,6 @@ export function mountUI(container, opts = {}) {
   };
 }
 
-// ------------------------------------------------------------------ hotkey + escape
 function parseHotkey(s) {
   const parts = String(s || '').split('+').map((x) => x.trim().toLowerCase()).filter(Boolean);
   if (!parts.length) return null;
@@ -1068,7 +1053,6 @@ window.addEventListener('keydown', (e) => {
 }, true);
 window.addEventListener('pagehide', () => hardStop());
 
-// ------------------------------------------------------------------ the public API
 export const voice = {
   version: VERSION,
   toggle,

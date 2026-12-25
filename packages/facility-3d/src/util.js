@@ -5,9 +5,7 @@ export const lerp = (a, b, k) => a + (b - a) * k;
 export const sstep = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
 export const easeInOutCubic = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 export const easeInOutSine = (k) => -(Math.cos(Math.PI * k) - 1) / 2;
-export const easeOutCubic = (k) => 1 - Math.pow(1 - k, 3);
 export const easeInQuart = (k) => k * k * k * k;
-export const easeOutExpo = (k) => (k >= 1 ? 1 : 1 - Math.pow(2, -10 * k));
 
 /** Seeded PRNG (mulberry32). Same seed, same sequence, on every machine. */
 export function mulberry32(seed) {

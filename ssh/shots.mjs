@@ -184,7 +184,6 @@ async function main() {
   await click('[data-act="submit"]');
   await waitPhase('passkey');
   await waitFor(() => held, 5000, 'held passkey request');
-  check('passkey step-up screen appears while the request is open (no certificate yet)', true);
   await shot('03-passkey');
   await cdp.send('Fetch.continueRequest', { requestId: held });
   await cdp.send('Fetch.disable');

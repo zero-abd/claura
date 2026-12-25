@@ -215,9 +215,6 @@ export function templateAnswer(intent, context, lang = 'en') {
   return withStop(out, lang) || unknown;
 }
 
-/** Back-compat helper: keyword intent + template. */
-export const ruleAnswer = (question, context, lang = 'en') => templateAnswer(intentFromKeywords(question), context, lang);
-
 // ---------------------------------------------------------------- orchestrator
 const TEMPLATE_ONLY = new Set(['hi']);
 
