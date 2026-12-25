@@ -196,7 +196,6 @@ export async function runDemo(opts: RunOptions, deps: Deps = {}): Promise<RunSum
   const me = db.who();
   if (me) log.ok('runner', `signed in as "${me.name}" (role ${me.role}, identity ${me.identityHex.slice(0, 12)}…)`);
 
-  // ---- model preflight ----------------------------------------------------
   let llm: LlmClient | null = null;
   let modelUnavailable: string | undefined;
   if (!opts.scripted) {
@@ -218,7 +217,6 @@ export async function runDemo(opts: RunOptions, deps: Deps = {}): Promise<RunSum
   const lbl = opts.scripted ? 'scripted' : llm ? 'model' : 'fallback';
 
   try {
-    // ---- fresh state + idle agents -----------------------------------------
     if (opts.reset || db.kind === 'memory') {
       await db.resetDemo();
       log.info('runner', 'reset_demo done: hosts, guests, policy, scope inventory and agent rows reseeded');
@@ -236,7 +234,6 @@ export async function runDemo(opts: RunOptions, deps: Deps = {}): Promise<RunSum
     await setState(env, 'warden', 'Standing by', 'Holding. Containment playbook loaded; policy gate enforces what I may do.', lbl);
     await setState(env, 'scribe', 'Idle', 'No open incidents.', lbl);
 
-    // ---- 1. telemetry -> 2. Sentry ---------------------------------------
     log.info('runner', `replaying ${TELEMETRY.length} telemetry signals`);
     await replayTelemetry(env);
 
@@ -251,7 +248,6 @@ export async function runDemo(opts: RunOptions, deps: Deps = {}): Promise<RunSum
     await setState(env, 'scribe', 'Recording', 'Logging each step as it lands.', lbl);
     await writeInterimBrief(env, inc(), 'detect');
 
-    // ---- 3. Triage --------------------------------------------------------
     outcomes.push(await runTriage(env, inc()));
     log.ok('triage', `blast score ${inc().blastScore.toFixed(2)}`);
     await classify(env, inc(), 'triage');
@@ -261,7 +257,6 @@ export async function runDemo(opts: RunOptions, deps: Deps = {}): Promise<RunSum
       await say(env, id, 'triage', `Blast radius ${inc().blastScore.toFixed(2)}: 1 host, ${co} co-resident guests. ${scoped.length ? `Scope: ${scoped.join('; ')}.` : 'No data asset is implicated yet.'}`);
     }
 
-    // ---- 4. Warden (+ red-team) ------------------------------------------
     await advancePhase(env, inc(), 'containment');
     const warden = await runWarden(env, inc());
     outcomes.push(warden);
@@ -286,7 +281,6 @@ export async function runDemo(opts: RunOptions, deps: Deps = {}): Promise<RunSum
       }
     }
 
-    // ---- 5. human approval -----------------------------------------------
     const q = db.proposals(id).find(p => p.action === 'quarantine_host');
     if (q?.status === 'pending_approval') {
       await setState(env, 'warden', 'Awaiting approval', `quarantine_host ${inc().host} is pending. Waiting for a commander to approve.`, lbl);
@@ -317,7 +311,6 @@ export async function runDemo(opts: RunOptions, deps: Deps = {}): Promise<RunSum
       exitCode = 2;
     }
 
-    // ---- 6. Scribe --------------------------------------------------------
     // Post-incident activity (report, brief, handoff, lessons) starts once containment holds.
     if (contained) await advancePhase(env, inc(), 'post_incident');
     outcomes.push(await runScribe(env, inc()));
@@ -340,10 +333,8 @@ export async function runDemo(opts: RunOptions, deps: Deps = {}): Promise<RunSum
   return summary;
 }
 
-// ------------------------------------------------------------------ summary
-
 export function printSummary(s: RunSummary, db: ClauraDb): void {
-  const { marks, log } = s;
+  const { marks } = s;
   const t = (n: Parameters<Marks['get']>[0]) => marks.get(n);
   const t0 = marks.get('first_signal') ?? 0;
   const row = (at: number | undefined, text: string) =>
@@ -425,5 +416,4 @@ export function printSummary(s: RunSummary, db: ClauraDb): void {
     if (rep) console.log(`\nReport (${rep.summary.length} chars)\n  ${rep.summary.replace(/\n+/g, '\n  ')}`);
   }
   console.log(`\nResult: ${s.contained ? 'CONTAINED' : 'NOT CONTAINED'}, report ${s.reportFiled ? 'filed' : 'NOT filed'}, exit ${s.exitCode}`);
-  void log;
 }

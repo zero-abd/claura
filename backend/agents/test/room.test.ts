@@ -86,8 +86,6 @@ test('NIST classification follows the scope board and the fleet', async () => {
   assert.match(before.informationImpact, /^Accessed, no exfiltration seen: Customer billing DB/);
   await callTool(triageTools(env, inc.id), 'record_scope', { asset: 'Workload tokens', status: 'exfil_suspected', note: 'IAM shows a token used outside its scope.' });
   assert.match(classification(env, inc, 'triage').informationImpact, /Proprietary breach suspected: Workload tokens \(no confirmation yet\)/);
-  const a = db.assets(inc.id).find(x => x.name === 'Customer billing DB')!;
-  assert.ok(a);
   assert.match(classification(env, inc, 'contained').recoverability, /^Supplemented/);
 });
 

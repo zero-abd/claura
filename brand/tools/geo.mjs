@@ -37,11 +37,6 @@ export function cRingD(cx, cy, r, w, gc, gap, round = true) {
 
 export const P = (d) => new paper.CompoundPath(d);
 export const circle = (cx, cy, r) => new paper.Path.Circle({ center: [cx, cy], radius: r });
-export const ellipse = (cx, cy, rx, ry, rot = 0) => {
-  const e = new paper.Path.Ellipse({ center: [cx, cy], radius: [rx, ry] });
-  e.rotate(rot, [cx, cy]);
-  return e;
-};
 export const rrect = (x, y, w, h, r) =>
   new paper.Path.Rectangle({ rectangle: new paper.Rectangle(x, y, w, h), radius: r });
 export const rect = (x, y, w, h) => new paper.Path.Rectangle(new paper.Rectangle(x, y, w, h));
@@ -49,25 +44,12 @@ export const poly = (pts) => new paper.Path({ segments: pts, closed: true });
 export const U = (a, b) => a.unite(b, { insert: false });
 export const S = (a, b) => a.subtract(b, { insert: false });
 export const I = (a, b) => a.intersect(b, { insert: false });
-export const rot = (item, a, cx = 128, cy = 128) => { const c = item.clone({ insert: false }); c.rotate(a, [cx, cy]); return c; };
 
 /** Export a paper item as compact SVG path data. */
 export function D(item, precision = 1) {
   const el = item.exportSVG({ precision });
   const g = el.tagName === 'g' ? [...el.children] : [el];
   return g.map((e) => e.getAttribute('d')).join('');
-}
-
-/** Variable-radius spiral band as a polygon-ish smooth path (filled). */
-export function spiralD({ cx = 128, cy = 128, r0, r1, a0, a1, w, step = 4 }) {
-  const n = Math.ceil(Math.abs(a1 - a0) / step);
-  const out = [], inn = [];
-  for (let i = 0; i <= n; i++) {
-    const t = i / n, a = a0 + (a1 - a0) * t, r = r0 + (r1 - r0) * t;
-    out.push(pt(cx, cy, r + w / 2, a));
-    inn.push(pt(cx, cy, r - w / 2, a));
-  }
-  return { out, inn };
 }
 
 /** Ring of varying width (thick at 'peak', thin at the tips) with round tips. */
@@ -85,25 +67,6 @@ export function taperedRing({ cx = 128, cy = 128, r, wMax, wMin, a0, a1, p = 1, 
   const body = new paper.Path();
   body.addSegments(po.segments); body.addSegments(pi.segments); body.closePath();
   const c0 = circle(...pt(cx, cy, r, a0), wMin / 2), c1 = circle(...pt(cx, cy, r, a1), wMin / 2);
-  return U(U(body, c0), c1);
-}
-
-/** C with a circular inner edge (concentric socket for an orb); outer edge swells to wMax at 'peak'. */
-export function socketRing({ cx = 128, cy = 128, ri, wMax, wMin, a0, a1, p = 1, peak = 0.5, tol = 0.12, tip = 'round' }) {
-  const n = 240, out = [], inn = [];
-  for (let i = 0; i <= n; i++) {
-    const t = i / n, a = a0 + (a1 - a0) * t;
-    const u = t <= peak ? t / peak : (1 - t) / (1 - peak);
-    const w = wMin + (wMax - wMin) * Math.pow(Math.sin((Math.PI / 2) * u), p);
-    out.push(pt(cx, cy, ri + w, a));
-    inn.push(pt(cx, cy, ri, a));
-  }
-  const po = new paper.Path({ segments: out }); po.simplify(tol);
-  const pi = new paper.Path({ segments: inn }); pi.simplify(tol); pi.reverse();
-  const body = new paper.Path();
-  body.addSegments(po.segments); body.addSegments(pi.segments); body.closePath();
-  if (tip !== 'round') return body;
-  const c0 = circle(...pt(cx, cy, ri + wMin / 2, a0), wMin / 2), c1 = circle(...pt(cx, cy, ri + wMin / 2, a1), wMin / 2);
   return U(U(body, c0), c1);
 }
 

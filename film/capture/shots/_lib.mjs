@@ -36,9 +36,4 @@ export function stamp(page, ctx, label, data = {}) {
   return t
 }
 
-/** Waits until an expression is true; never throws (returns false on timeout). Handy for "wait for the UI, but do not die". */
-export async function tryWait(page, expr, opts = {}) {
-  try { return await page.waitFor(expr, opts) } catch { return false }
-}
-
 export { sleep }

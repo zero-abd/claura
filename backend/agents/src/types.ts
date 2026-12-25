@@ -3,9 +3,6 @@
 // objects, Option<T>) into these plain shapes, so agents never touch the SDK.
 
 export type AgentName = 'sentry' | 'triage' | 'warden' | 'scribe';
-export const AGENT_NAMES: readonly AgentName[] = ['sentry', 'triage', 'warden', 'scribe'];
-
-export type PolicyMode = 'auto' | 'approval' | 'deny';
 
 export interface HostRow {
   host: string;

@@ -11,8 +11,7 @@ const ORB = (() => { const { cx, cy, orb } = CRADLE; return `M${cx - orb} ${cy}a
 const bb = g.P(k.d).bounds;
 const mark = (size, seal = '#FF5A1F') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${bb.x} ${bb.y} ${bb.width} ${bb.height}" height="${size}" width="${(size * bb.width / bb.height).toFixed(1)}"><path fill="#FF5A1F" d="${k.d}"/><path fill="${seal}" d="${ORB}" style="transition:none"/></svg>`;
 const word = (h, fill = '#fff') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -${WM.capH + 1.5} ${WM.width} ${WM.capH + 3}" height="${h}" width="${(h * WM.width / (WM.capH + 3)).toFixed(1)}"><path fill="${fill}" d="${WM.d}"/></svg>`;
-const big = (slug, size = 190) => { const b = pick(slug).build(); return layersToSvg(b.color, { size }); };
-const small = (slug, size = 56) => { const b = pick(slug).build(); return layersToSvg(b.color, { size }); };
+const icon = (slug, size = 190) => { const b = pick(slug).build(); return layersToSvg(b.color, { size }); };
 
 const cards = [
   ['cradle', 'Cradle', 'Recommended', 'A C-shaped aura holds the breach in a concentric socket. Two paths, one circle-built silhouette, clear at 16 px, and the orb is the part that turns green.'],
@@ -20,7 +19,7 @@ const cards = [
   ['split-doors', 'Bulkhead Doors', 'Runner-up', 'The most literal to the product: two doors and a bolt. Strong silhouette, but it drifts from the name and the C.'],
 ].map(([slug, name, tag, why]) => `
 <article class="card ${slug === 'cradle' ? 'rec' : ''}">
-  <div class="tiles"><div class="big">${big(slug)}</div><div class="side"><div class="lt">${small(slug, 64)}</div><div class="dk">${small(slug, 64)}</div></div></div>
+  <div class="tiles"><div class="big">${icon(slug)}</div><div class="side"><div class="lt">${icon(slug, 64)}</div><div class="dk">${icon(slug, 64)}</div></div></div>
   <h3>${name}<span class="tag ${slug === 'cradle' ? 'r' : ''}">${tag}</span></h3><p>${why}</p>
 </article>`).join('');
 

@@ -10,10 +10,8 @@ const k = g.cradleC(CRADLE);
 const RING = k.d;
 const ORB = (() => { const { cx, cy, orb } = CRADLE; return `M${cx - orb} ${cy}a${orb} ${orb} 0 1 0 ${2 * orb} 0a${orb} ${orb} 0 1 0-${2 * orb} 0z`; })();
 const bounds = g.P(RING).bounds; // mark bbox
-export const MARK = { RING, ORB, bounds };
 const O = '#FF5A1F', INK = '#0B0C0E';
 
-// ---- logo.svg / logo-mono.svg
 const logo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
   <title>Claura</title>
   <!-- Cradle: a C-shaped aura (id="ring") holding the contained breach (id="seal"). Tint #seal to #2FBF71 when sealed. -->
@@ -45,7 +43,6 @@ const lock = (fill, title) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="
 fs.writeFileSync(`${OUT}/lockup.svg`, lock(INK, 'Claura'));
 fs.writeFileSync(`${OUT}/lockup-dark.svg`, lock('#FFFFFF', 'Claura'));
 
-// ---- favicon (tight square crop of the mark)
 const cx = bounds.x + bounds.width / 2, cy = bounds.y + bounds.height / 2, half = H / 2 + 1;
 const fav = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${(cx - half).toFixed(1)} ${(cy - half).toFixed(1)} ${(2 * half).toFixed(1)} ${(2 * half).toFixed(1)}" width="32" height="32">
   <title>Claura</title>
@@ -131,7 +128,6 @@ function icon(variant) {
       ${emberCore}
       <g clip-path="url(#clipGlyph)">
         <g fill="none" stroke="#FFFFFF" stroke-width="9" opacity="${dark ? 0.5 : 0.85}" filter="url(#blurS)"><use href="#ring"/><use href="#orb"/></g>
-        <use href="#ring" fill="none" stroke="#FFFFFF" stroke-opacity=".0" stroke-width="1"/>
       </g>
       <use href="#ring" fill="none" stroke="url(#edge)" stroke-width="1.4" opacity=".95"/>
       <use href="#orb" fill="none" stroke="url(#edge)" stroke-width="1.4" opacity=".95"/>
@@ -140,7 +136,6 @@ function icon(variant) {
 
     <!-- specular rim of the whole icon (inner half of the stroke only) -->
     <use href="#body" fill="none" stroke="url(#rim)" stroke-width="7"/>
-    <use href="#body" fill="url(#bloom)" opacity=".0"/>
   </g>
 </svg>
 `;

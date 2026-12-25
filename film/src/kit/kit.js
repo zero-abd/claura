@@ -7,7 +7,6 @@ const K = (() => {
   const ORANGE = '#FF5A1F', GREEN = '#2FBF71';
   const W = 1920, H = 1080;
 
-  // ---------------------------------------------------------------- wallpaper
   // Blob drift is linear in FILM time (px/s), so the ground is continuous across every cut and every transition.
   const DRIFT = { b1: [2.6, 1.6], b2: [-2.2, 1.8], b3: [-2.8, -0.9], b4: [2.4, -1.5], ember: [-1.6, 1.2], green: [-1.6, 1.2] };
   const TONE = { nominal: [0, 0], breach: [1, 0], contained: [0, 1] };
@@ -41,22 +40,9 @@ const K = (() => {
     });
     return at + (list.length - 1) * (o.stagger ?? 0.067) + 0.13;
   }
-  // per word from light grey to ink, 0.085 s apart, or on the voice's own word times (o.times)
-  function inkWords(tl, sel, at, o = {}) {
-    const list = ws(sel);
-    list.forEach((w, i) => {
-      const t = o.times ? o.times[Math.min(i, o.times.length - 1)] : at + i * (o.stagger ?? 0.085);
-      const to = w.classList.contains('acc') ? ORANGE : w.classList.contains('safe-c') ? GREEN : o.to ?? INK;
-      tl.fromTo(w, { color: o.from ?? INK4 }, { color: to, duration: o.dur ?? 0.14, ease: 'power1.out' }, t);
-    });
-  }
   // the whole line blurring in: 8 px -> 0 in 0.18 s
   function blurLine(tl, sel, at, o = {}) {
     tl.fromTo(sel, { opacity: 0, filter: `blur(${o.blur ?? 8}px)` }, { opacity: o.opacity ?? 1, filter: 'blur(0px)', duration: o.dur ?? 0.18, ease: 'power2.out' }, at);
-  }
-  // per letter (a name): 0.06 s apart, opacity 0.25 -> 1 with a slight blur
-  function letters(tl, sel, at, o = {}) {
-    $$(sel + ' .l').forEach((l, i) => tl.fromTo(l, { opacity: 0.2, filter: 'blur(4px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.16, ease: 'power2.out' }, at + i * (o.stagger ?? 0.06)));
   }
   // exit: blur-out and fade, 0.13-0.25 s (word by word with o.stagger)
   function out(tl, sel, at, o = {}) {
@@ -243,18 +229,16 @@ const K = (() => {
     (m.after || []).forEach((s, i) => tl.fromTo(s, { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.22, ease: 'power2.out' }, d + 0.05 + i * 0.07));
   }
 
-  // ---------------------------------------------------------------- scene boilerplate
   function scene(tl, P, S, o = {}) {
     wall(tl, P, S);
     enter(tl, P, S.in, o);
     exit(tl, P, S, o);
   }
 
-  return { $, $$, ORANGE, GREEN, INK, INK4, wall, tone, blurWords, inkWords, blurLine, letters, out, land, glassIn, pop, count,
+  return { $, $$, ORANGE, GREEN, INK, INK4, wall, tone, blurWords, blurLine, out, land, glassIn, pop, count,
     camState, cam, camScaleAt, cursor, enter, exit, zoomOut, morphIn, morphOut, scene };
 })();
 
-/* ---------------------------------------------------------------- v3 additions: 3D facility, focus rings, stamps, keys */
 Object.assign(K, (() => {
   const $ = K.$;
   const W = 1920, H = 1080;
@@ -319,7 +303,6 @@ Object.assign(K, (() => {
     tl.fromTo(sel, { y: 0 }, { y: 12, duration: 0.06, ease: 'power2.in', immediateRender: false }, at - 0.06);
     tl.fromTo(sel, { y: 12 }, { y: 0, duration: 0.16, ease: 'power2.out', immediateRender: false }, at + 0.02);
   }
-  // linear interpolation helper for seek-driven overlays
   const lerp = (a, b, k) => a + (b - a) * k;
   const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
   const easeInOut = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);

@@ -125,7 +125,6 @@ export function firstSigner(parsedTx) {
   return typeof k === 'string' ? k : k?.toBase58?.() ?? null;
 }
 
-// ------------------------------------------------------------------ small infrastructure
 class HttpError extends Error {
   constructor(status, code, message, extra = {}) {
     super(message);
@@ -191,7 +190,6 @@ export function loadWeb3() {
     return null;
   }));
 }
-export const web3LoadError = () => web3Error;
 async function needWeb3() {
   const w = await loadWeb3();
   if (!w) throw new Error('@solana/web3.js is not installed: run npm install in integrations/solana-anchor');
@@ -323,7 +321,6 @@ export async function requestFunding({ connection, publicKey, amountsSol = [1, 0
   return last ?? { ok: false, closed: false, rateLimited: false, error: 'no attempt was made' };
 }
 
-// ------------------------------------------------------------------ mount
 /**
  * @param {import('express').Express} app  an Express 5 app (or Router)
  * @param {object} ctx
@@ -363,7 +360,6 @@ export function mount(app, ctx = {}) {
     log.error(e.message);
   }
 
-  // ---------------------------------------------------------------- anchors log (public data: hash, label, signature)
   try {
     S.anchors = fs.readFileSync(anchorsFile, 'utf8').split('\n').filter(Boolean).slice(-500)
       .map((l) => { try { return JSON.parse(l); } catch { return null; } })
@@ -383,7 +379,6 @@ export function mount(app, ctx = {}) {
   };
   const findAnchor = (sig) => [...S.anchors].reverse().find((r) => r.signature === sig) ?? null;
 
-  // ---------------------------------------------------------------- state: live or mock, and why
   const currentReason = () => {
     if (S.depError) return 'dependency-missing';
     if (S.walletError) return 'wallet-error';
@@ -481,7 +476,6 @@ export function mount(app, ctx = {}) {
     return funding;
   }
 
-  // ---------------------------------------------------------------- the Memo transaction
   async function sendMemo(hash, label) {
     const { Transaction, TransactionInstruction, PublicKey } = S.web3;
     const memo = memoFor(label, hash);
@@ -658,7 +652,6 @@ export function mount(app, ctx = {}) {
     return out;
   }
 
-  // ---------------------------------------------------------------- routes
   const handle = (fn) => async (req, res, next) => {
     try {
       res.set('Cache-Control', 'no-store');

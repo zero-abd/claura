@@ -145,7 +145,6 @@ export class Page {
     })
   }
 
-  // ------------------------------------------------------------ transport
   send(method, params = {}, { timeout = 30000 } = {}) {
     return new Promise((resolve, reject) => {
       if (this.closed) return reject(new Error(`${method}: CDP connection is closed`))
@@ -183,7 +182,6 @@ export class Page {
   /** Runs fn(...args) in the page; args must be JSON-able. */
   evalFn(fn, ...args) { return this.eval(`(${fn.toString()})(...${JSON.stringify(args)})`) }
 
-  // ------------------------------------------------------------ setup / navigation
   /**
    * Applies the capture environment: viewport at the scale factor, focus emulation, colour scheme, UA without "Headless",
    * hidden scrollbars, the init script (cursor overlay + event log) for this and every later document.
@@ -231,13 +229,10 @@ export class Page {
     this.log('goto', { url })
   }
 
-  href() { return this.eval('location.href') }
-
   async cursor(on) { this.cursorOn = on; await this.eval(`window.__demoShowCursor && window.__demoShowCursor(${on})`) }
   async lights(on) { this.lightsOn = on; await this.eval(`window.__demoShowLights && window.__demoShowLights(${on})`) }
   async cursorScale(s) { await this.eval(`window.__demoCursorScale && window.__demoCursorScale(${s})`) }
 
-  // ------------------------------------------------------------ event log
   log(type, data = {}) { this.eventLog.push({ t: wall(), type, ...data }) }
   mark(label, data = {}) { this.log('mark', { label, ...data }) }
 
@@ -246,7 +241,6 @@ export class Page {
     return [...this.eventLog, ...this.pageEvents].sort((a, b) => a.t - b.t)
   }
 
-  // ------------------------------------------------------------ the app under capture
   /** Calls window.claura.<method>(...args) (or window.bulkhead); logs it. Returns primitives only. */
   async app(method, ...args) {
     this.log('app', { method, args })
@@ -258,11 +252,6 @@ export class Page {
       return r === undefined || (typeof r === 'object' && r !== null && !(r instanceof Promise)) ? null : r
     })()`)
   }
-  async hasApp(method) {
-    return this.eval(`(() => { const a = window.claura || window.bulkhead; return !!a && ${method ? `typeof a[${JSON.stringify(method)}] === 'function'` : 'true'} })()`)
-  }
-  /** A property of window.claura (state, view, time, ...). */
-  appGet(prop) { return this.eval(`(() => { const a = window.claura || window.bulkhead; return a ? a[${JSON.stringify(prop)}] : undefined })()`) }
 
   /** Polls a page expression until it is truthy. Throws with the label on timeout. */
   async waitFor(expr, { timeout = 10000, every = 50, label } = {}) {
@@ -292,7 +281,6 @@ export class Page {
     return this.waitFor(`(() => { const a = window.claura || window.bulkhead; return a && ${list}.includes(a.state) })()`, { label: `phase ${[].concat(phases).join('|')}`, ...opts })
   }
 
-  // ------------------------------------------------------------ finding things
   /**
    * Centre of the first visible element. target: 'Button text' | '@name' (data-target / claura.targets()) | {text, label, sel, target, nth, within, exact}
    */
@@ -344,11 +332,6 @@ export class Page {
     }
   }
 
-  async exists(target, opts = {}) {
-    try { await this.find(target, { ...opts, timeout: opts.timeout ?? 0 }); return true } catch { return false }
-  }
-
-  // ------------------------------------------------------------ mouse
   /** Moves the pointer along an eased, slightly curved path, as a hand would. Seeded: the curve repeats every take. */
   async move(x, y, { ms, curve = 0.12, mods = [] } = {}) {
     const modifiers = mods.reduce((a, m) => a | MODS[m], 0)
@@ -410,15 +393,6 @@ export class Page {
     return p
   }
 
-  async dblclick(target, opts = {}) {
-    const p = await this.click(target, { ...opts, count: 1 })
-    await sleep(80)
-    await this.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: this.mouse.x, y: this.mouse.y, button: 'left', buttons: 1, clickCount: 2 })
-    await sleep(50)
-    await this.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: this.mouse.x, y: this.mouse.y, button: 'left', buttons: 0, clickCount: 2 })
-    return p
-  }
-
   async drag(from, to, { ms = 600 } = {}) {
     await this.move(from.x, from.y)
     await sleep(120)
@@ -447,7 +421,6 @@ export class Page {
     }
   }
 
-  // ------------------------------------------------------------ keyboard
   /** A chord like 'Meta+D', 'Enter', 'Meta+Enter' (the console's approve), 'Shift+Meta+Enter'. */
   async key(chord) {
     this.log('key', { chord })
@@ -462,14 +435,6 @@ export class Page {
     const text = single && !(mods & 6) ? upper : key === 'Enter' ? '\r' : undefined
     await this.send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key: upper, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, modifiers: mods, ...(text ? { text, unmodifiedText: text } : {}), ...(mods & 4 && single ? { commands: [] } : {}) })
     await this.send('Input.dispatchKeyEvent', { type: 'keyUp', key: upper, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, modifiers: mods })
-  }
-
-  /** Presses or releases one modifier ('Meta', 'Shift', ...) and leaves it that way. */
-  async modifier(name, down) {
-    const key = name === 'Cmd' ? 'Meta' : name
-    const code = { Meta: 'MetaLeft', Shift: 'ShiftLeft', Alt: 'AltLeft', Control: 'ControlLeft' }[key]
-    const vk = { Meta: 91, Shift: 16, Alt: 18, Control: 17 }[key]
-    await this.send('Input.dispatchKeyEvent', { type: down ? 'rawKeyDown' : 'keyUp', key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, modifiers: down ? MODS[key] : 0 })
   }
 
   /** Types like a person: per-character key events at a varying (seeded) pace. */
@@ -531,9 +496,6 @@ export class Page {
     const { credentials } = await this.send('WebAuthn.getCredentials', { authenticatorId: this.authenticator.id })
     return credentials.map((c) => ({ credentialId: c.credentialId.slice(0, 12) + '...', rpId: c.rpId, isResident: c.isResidentCredential, signCount: c.signCount }))
   }
-  /** Flip whether the "fingerprint" matches (false = a failed Touch ID: user verification fails). */
-  async webauthnSetUserVerified(ok) { await this.send('WebAuthn.setUserVerified', { authenticatorId: this.authenticator.id, isUserVerified: !!ok }); this.log('webauthn', { what: 'uv', ok: !!ok }) }
-  async webauthnSetPresence(auto) { await this.send('WebAuthn.setAutomaticPresenceSimulation', { authenticatorId: this.authenticator.id, enabled: !!auto }) }
   /** Re-adds the authenticator when Chrome dropped it (e.g. after a cross-process navigation). Returns true if it re-added. */
   async webauthnEnsure() {
     if (!this.authenticator) return false
@@ -550,7 +512,6 @@ export class Page {
     this.authenticator = null
   }
 
-  // ------------------------------------------------------------ pictures
   /** One PNG of the page at device resolution (3456x2160 at scale 2). */
   async shot(path, { clip } = {}) {
     const r = await this.send('Page.captureScreenshot', { format: 'png', fromSurface: true, ...(clip ? { clip: { ...clip, scale: 1 } } : {}) })
@@ -602,7 +563,6 @@ export class Page {
   }
 }
 
-// ---------------------------------------------------------------- connecting
 const cdpList = async (port) => {
   try {
     return await (await fetch(`http://127.0.0.1:${port}/json`)).json()

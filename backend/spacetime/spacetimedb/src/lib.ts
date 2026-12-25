@@ -20,10 +20,6 @@ export type OperatorRow = Infer<typeof operatorTable.rowType>;
 export type AssetRow = Infer<typeof dataAssetTable.rowType>;
 export type ProposalRow = Infer<typeof proposalTable.rowType>;
 
-// ---------------------------------------------------------------------------
-// Roles and the access matrix
-// ---------------------------------------------------------------------------
-
 export const ROLES = ['admin', 'commander', 'legal', 'exec', 'comms', 'vendor', 'responder', 'agent'] as const;
 export const AGENTS = ['sentry', 'triage', 'warden', 'scribe'] as const;
 /** The technical core of the response: sees everything. */
@@ -55,7 +51,6 @@ export const ASSET_STATUSES = [
 ] as const;
 /** An agent may suspect; only a human may confirm exfiltration or declare something restored. */
 export const HUMAN_ONLY_ASSET_STATUSES: readonly string[] = ['exfil_confirmed', 'restored'];
-export const CLASSIFICATIONS = ['restricted', 'confidential', 'internal'] as const;
 export const TASK_STATUSES = ['open', 'doing', 'done'] as const;
 export const POLICY_MODES = ['auto', 'approval', 'deny'] as const;
 /** Host status ladder; auto actions may only move a host UP this ladder. */
@@ -63,10 +58,6 @@ export const HOST_RANK: Record<string, number> = { healthy: 0, suspect: 1, cordo
 
 export const phaseRank = (p: string): number => PHASE_RANK[p] ?? -1;
 export const isIn = (list: readonly string[], v: string): boolean => list.includes(v);
-
-// ---------------------------------------------------------------------------
-// Authorization
-// ---------------------------------------------------------------------------
 
 /** The caller as an active operator, or a rejection. Role-checked when `roles` is given. */
 export function requireOperator(ctx: Ctx, roles?: readonly string[]): OperatorRow {
@@ -87,10 +78,6 @@ export function parseIdentity(hex: string): Identity {
 }
 
 export const shortId = (id: Identity): string => id.toHexString().slice(0, 8);
-
-// ---------------------------------------------------------------------------
-// Input cleaning
-// ---------------------------------------------------------------------------
 
 /** A display name: NFKC-normalised, control/format/bidi characters removed, 2..max chars. */
 export function cleanName(raw: string, what: string, max = 64): string {
@@ -114,10 +101,6 @@ export function cleanText(raw: string, what: string, max: number, allowEmpty = f
 
 export const norm = (s: string): string => s.trim().toLowerCase();
 
-// ---------------------------------------------------------------------------
-// Audit log + system lines
-// ---------------------------------------------------------------------------
-
 export function logEvent(ctx: Ctx, incident_id: bigint, kind: string, actor: string, text: string): void {
   ctx.db.incidentEventStore.insert({ id: 0n, incident_id, at: ctx.timestamp, kind, actor, text });
 }
@@ -135,10 +118,6 @@ export function sysMessage(ctx: Ctx, incident_id: bigint, channel: string, text:
     at: ctx.timestamp,
   });
 }
-
-// ---------------------------------------------------------------------------
-// Incident helpers
-// ---------------------------------------------------------------------------
 
 export function findHost(ctx: Ctx, name: string): HostRow | null {
   const n = name.trim();
@@ -335,10 +314,6 @@ export function containIncident(ctx: Ctx, inc: IncidentRow, detail: string): voi
   }
   logEvent(ctx, inc.id, 'state', 'system', `${detail}. Incident #${inc.id} contained.`);
 }
-
-// ---------------------------------------------------------------------------
-// Seed data
-// ---------------------------------------------------------------------------
 
 export function seedPolicy(ctx: Ctx): void {
   const rows: Array<[string, string, boolean, string]> = [

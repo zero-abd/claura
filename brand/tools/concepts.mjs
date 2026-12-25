@@ -1,11 +1,10 @@
 // Claura logo concepts (256 box, centre 128,128). Each build() returns colour + mono layers.
 // Layer: { d, fill: 'O'|'G'|..., opacity?, id? }. The element that means "sealed" carries id="seal".
 import * as g from './geo.mjs';
-const { circle, rrect, rect, poly, U, S, I, D, cRingD, pt, taperedRing, socketRing } = g;
+const { circle, rrect, rect, poly, U, S, I, D, cRingD, pt, taperedRing } = g;
 
 const mono = (layers) => layers.map(({ d }) => ({ d }));
 
-// ---------------------------------------------------------------- Staggered Aura
 function auraRings() {
   const A = cRingD(128, 128, 98, 26, -45, 40);
   const B = cRingD(128, 128, 58, 26, 135, 60);
@@ -14,7 +13,6 @@ function auraRings() {
   return { color, mono: mono(color) };
 }
 
-// ---------------------------------------------------------------- Glass C
 const GLASS = { r: 82, w: 48, panes: [[-28, 58], [28, 58], [0, 112]] };
 function glassC() {
   const { r, w, panes } = GLASS;
@@ -33,7 +31,6 @@ function glassC() {
   return { color, mono: [{ d: D(front) }, { d: D(echo) }] };
 }
 
-// ---------------------------------------------------------------- Eclipse
 function eclipse() {
   const ring = S(circle(128, 128, 110), circle(146, 110, 72));
   const orb = circle(122, 134, 28);
@@ -41,7 +38,6 @@ function eclipse() {
   return { color, mono: mono(color) };
 }
 
-// ---------------------------------------------------------------- Bulkhead Doors
 function splitDoors() {
   const disc = circle(128, 128, 110);
   const gap = 16;
@@ -64,7 +60,6 @@ function cradle() {
   return { color, mono: mono(color) };
 }
 
-// ---------------------------------------------------------------- Closing Spiral
 function spiral() {
   const n = 120, a0 = 20, a1 = 460, r0 = 100, r1 = 40, w = 24;
   const out = [], inn = [];
@@ -80,7 +75,6 @@ function spiral() {
   return { color, mono: mono(color) };
 }
 
-// ---------------------------------------------------------------- Keyhole Halo
 function keyholeHalo() {
   const ring = cRingD(128, 128, 98, 26, 90, 46);
   const key = U(circle(128, 104, 30), poly([[114, 120], [142, 120], [156, 196], [100, 196]]));
@@ -88,7 +82,6 @@ function keyholeHalo() {
   return { color, mono: mono(color) };
 }
 
-// ---------------------------------------------------------------- Enso Pearl
 function ensoPearl() {
   const ring = taperedRing({ r: 84, wMax: 56, wMin: 20, a0: 38, a1: 322, p: 0.9, peak: 0.5 });
   const pearl = circle(...pt(128, 128, 84, 0), 22);
@@ -96,7 +89,6 @@ function ensoPearl() {
   return { color, mono: mono(color) };
 }
 
-// ---------------------------------------------------------------- Closing a
 function closingA() {
   const bowl = cRingD(112, 140, 56, 40, 0, 64);
   const stem = rrect(168, 52, 40, 176, 20);

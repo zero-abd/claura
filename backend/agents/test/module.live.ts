@@ -10,6 +10,7 @@
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { DbConnection } from '../src/module_bindings/index.ts';
+import { sleep } from '../src/util.ts';
 
 const SERVER = process.env.TEST_SERVER ?? 'local';
 const URI = process.env.TEST_URI ?? 'ws://127.0.0.1:3000';
@@ -17,10 +18,8 @@ const DB = process.env.TEST_DB ?? 'claura';
 const SMOKE = process.argv.includes('--smoke');
 const CLI = process.env.SPACETIME ?? '/Users/abd/.local/bin/spacetime';
 
-const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 const code = (tag: string) => `TEST-${tag}-${randomBytes(10).toString('hex')}`;
 
-// ------------------------------------------------------------------ results
 let passed = 0;
 const failures: string[] = [];
 function check(name: string, ok: boolean, detail = ''): void {
@@ -29,7 +28,6 @@ function check(name: string, ok: boolean, detail = ''): void {
 }
 const group = (t: string) => console.log(`\n== ${t}`);
 
-// ------------------------------------------------------------------ admin via CLI (the Owner)
 interface CliResult { ok: boolean; out: string }
 function admin(reducer: string, ...args: unknown[]): CliResult {
   try {
@@ -47,7 +45,6 @@ function sql(q: string): string {
   return execFileSync(CLI, ['sql', '--server', SERVER, DB, q], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
-// ------------------------------------------------------------------ personas (SDK connections)
 type Row = Record<string, any>;
 const VIEWS = [
   'host', 'guestVm', 'signal', 'incident', 'agentState', 'finding', 'policy', 'proposal', 'incidentEvent',
@@ -123,12 +120,10 @@ const WRITES: Array<[string, Record<string, unknown>]> = [
   ['fileReport', { incidentId: 1n, summary: 'x' }],
 ];
 
-// ================================================================== suite
 async function main() {
   console.log(`module access-control test: ${SERVER} ${URI} db "${DB}"${SMOKE ? '  [smoke]' : ''}`);
   const keep: Actor[] = [];
 
-  // ---------------------------------------------------------------- stranger
   group('a stranger (never enrolled) sees nothing and changes nothing');
   const stranger = await connect('stranger');
   keep.push(stranger);
@@ -157,7 +152,6 @@ async function main() {
     admin('revoke_operator', m[1]!);
   }
 
-  // ---------------------------------------------------------------- enrollment + single use
   group('enrollment codes are single-use; the admin-chosen name wins');
   const c1 = code('cmdr');
   check('admin issues a commander code', admin('issue_enrollment', c1, 'commander', 'Test Commander').ok);
@@ -187,7 +181,6 @@ async function main() {
   const eVoid = await stranger.call('enroll', { code: voided, name: 'Void Person' });
   check('a voided code cannot be used', !eVoid.ok);
 
-  // ---------------------------------------------------------------- personas
   group('personas see only what their role allows');
   const legal = await enrolled('legal', 'legal', 'Test Legal');
   const exec = await enrolled('exec', 'exec', 'Test Exec');
@@ -210,7 +203,6 @@ async function main() {
   check('responder and agent read the technical tables', resp.rows('host').length === 13 && agent.rows('policy').length === 10);
   check('commander sees the roster (6 operators incl. owner) without secrets', cmdr.rows('operator').length >= 7 && cmdr.rows('enrollment').length === 0, `${cmdr.rows('operator').length}`);
 
-  // ---------------------------------------------------------------- role checks on writes
   group('role checks on writes');
   const noAdmin = ['issueEnrollment', 'revokeEnrollment', 'addOperator', 'revokeOperator', 'resetDemo'];
   for (const [who, a] of [['commander', cmdr], ['legal', legal], ['agent', agent]] as Array<[string, Actor]>) {
@@ -271,7 +263,6 @@ async function main() {
   const dup = await strangerWarden.call('enroll', { code: dupCode, name: 'x' });
   check('a duplicate display name is refused (case-insensitive)', !dup.ok && /already in use/.test(dup.err), dup.err);
 
-  // ---------------------------------------------------------------- incident flow
   group('incident flow through the policy gate with real roles');
   const before = cmdr.rows('incident').length;
   check('agent ingests signals', (await agent.call('ingestSignal', { source: 'vmm', message: 'test ioctl', host: 'b14-gpu-07', vm: 'vm-7f3a' })).ok);
@@ -355,7 +346,6 @@ async function main() {
   check('the audit log names who did what (ACCESS lines, approvals, scope, phase)', /ACCESS: .* enrolled as commander/.test(events) && /approved quarantine_host/.test(events) && /NIST SP 800-61 phase: detection_analysis -> containment/.test(events) && /Scope: Customer billing DB/.test(events));
   check('the audit log never contains an enrollment code', !/TEST-[a-z]+-[0-9a-f]{20}/.test(events));
 
-  // ---------------------------------------------------------------- admin lifecycle
   group('admin adds by identity, revokes live, and cannot lock itself out');
   const s2 = await connect('added-by-hex');
   keep.push(s2);
@@ -385,7 +375,6 @@ async function main() {
   const badHex = admin('revoke_operator', 'not-hex');
   check('a malformed identity is refused', !badHex.ok && /64 hex/.test(badHex.out));
 
-  // ---------------------------------------------------------------- reset keeps access control
   group('reset_demo wipes the incident but keeps operators and codes');
   check('admin resets', admin('reset_demo').ok);
   await cmdr.until(() => cmdr.rows('incident').length === 0);
@@ -395,7 +384,6 @@ async function main() {
   check('the commander is still enrolled and sees the fleet again', cmdr.rows('host').length === 13 && cmdr.rows('operator').some(o => o.identity.toHexString() === cmdr.hex && o.active));
   check('the enrollment history survived the reset', sql('SELECT used_by FROM enrollment').includes('Test Commander'));
 
-  // ---------------------------------------------------------------- tidy
   for (const a of [cmdr, legal, exec, vendor, resp, agent]) admin('revoke_operator', a.hex);
   return finish(keep);
 }
