@@ -14,6 +14,7 @@ f.renderAt('breach', 3.5, 'rack14');
 let found = null, seen = new Set();
 for (let y = 10; y < 750 && !found; y += 6) for (let x = 10; x < 1200; x += 6) { const h = f.pickAt(x, y); if (h) { seen.add(h.host); if (h.host === 'b14-gpu-07' && !found) found = { x, y, h }; } }
 lines.push(`pickAt scan: found b14-gpu-07 at ${found ? found.x + ',' + found.y : 'NOT FOUND'}; ${seen.size} distinct hosts visible in the rack14 frame`);
+if (!found) { document.getElementById('out').textContent = lines.join('\n'); throw new Error('b14-gpu-07 not found in the rack14 frame'); }
 lines.push(`pick payload: ${JSON.stringify({ host: found.h.host, hall: found.h.hall, rack: found.h.rack })} (pose ${typeof found.h.pose === 'string' ? found.h.pose : 'object'})`);
 // 2) real pointer events
 const canvas = f.canvas, r = canvas.getBoundingClientRect();

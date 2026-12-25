@@ -592,6 +592,7 @@ export function mount(app, ctx = {}) {
     const qHash = expectIn.hash === undefined || expectIn.hash === '' ? null : normalizeHash(expectIn.hash);
     if (expectIn.hash !== undefined && expectIn.hash !== '' && !qHash) throw new HttpError(400, 'bad_hash', 'hash must be a SHA-256 digest: 64 hexadecimal characters');
     const qLabel = expectIn.label === undefined || expectIn.label === '' ? null : normalizeLabel(expectIn.label, null);
+    if (expectIn.label !== undefined && expectIn.label !== '' && !qLabel) throw new HttpError(400, 'bad_label', 'label must contain letters or digits (A-Z a-z 0-9 . _ -), up to 48 characters');
     const expected = qHash
       ? { hash: qHash, label: qLabel ?? record?.label ?? null, source: 'query' }
       : record ? { hash: record.hash, label: record.label, source: 'anchor-log' } : null;

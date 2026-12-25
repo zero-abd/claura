@@ -12,10 +12,11 @@ const types = {
   '.map': 'application/json', '.wasm': 'application/wasm', '.txt': 'text/plain',
 };
 http.createServer((req, res) => {
-  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  let p;
+  try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400).end(); return; }
   if (p.endsWith('/')) p += 'index.html';
   const f = path.join(root, p);
-  if (!f.startsWith(root)) { res.writeHead(403).end(); return; }
+  if (f !== root && !f.startsWith(root + path.sep)) { res.writeHead(403).end(); return; }
   fs.readFile(f, (err, buf) => {
     if (err) { res.writeHead(404, { 'content-type': 'text/plain' }).end('not found'); return; }
     res.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }).end(buf);
