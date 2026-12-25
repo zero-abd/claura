@@ -346,7 +346,10 @@ export class Shell {
       case 'ulimit':
         return { code: 0 };
       case 'command':
-        if (args[0] === '-v') return { out: args[1] && (COMMANDS[args[1]] || BUILTIN_NAMES.has(args[1])) ? `${args[1]}\n` : '', code: COMMANDS[args[1]] ? 0 : 1 };
+        if (args[0] === '-v') {
+          const found = !!args[1] && !!(COMMANDS[args[1]] || BUILTIN_NAMES.has(args[1]));
+          return { out: found ? `${args[1]}\n` : '', code: found ? 0 : 1 };
+        }
         return this.dispatch(args, stdin, finalToTerminal, rawLine);
       case 'test':
       case '[': {

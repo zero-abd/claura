@@ -185,7 +185,7 @@ export class Krl {
   revoke({ serial, keyId }) {
     if (serial !== undefined) this.serials.add(String(serial));
     if (keyId !== undefined) this.ids.add(String(keyId));
-    this.chain = this.chain.then(() => this.#write());
+    this.chain = this.chain.catch(() => {}).then(() => this.#write());
     return this.chain;
   }
 

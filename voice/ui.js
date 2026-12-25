@@ -108,6 +108,7 @@ function releaseMic(discard) {
   const m = mic;
   mic = null;
   clearTimeout(m.timer);
+  clearInterval(m.levelTimer);
   try { if (discard && m.rec && m.rec.state !== 'inactive') { m.rec.onstop = null; m.rec.stop(); } } catch { /* ignore */ }
   try { m.src?.disconnect(); } catch { /* ignore */ }
   try { m.stream?.getTracks().forEach((t) => t.stop()); } catch { /* ignore */ }
@@ -362,6 +363,17 @@ async function startListening() {
     } catch { an = null; }
   }
   mic = { stream, rec, chunks, an, src, startedAt: performance.now(), timer: setTimeout(() => { if (run.live() && S.state === 'listening') void stopListening(); }, cfg.maxRecordMs), mime: rec.mimeType || mime || 'audio/webm', peak: 0 };
+  // No analyser means no way to tell silence from speech, so skip the silence check.
+  if (!an) mic.peak = 1;
+  else {
+    const samples = new Uint8Array(an.fftSize);
+    mic.levelTimer = setInterval(() => {
+      an.getByteTimeDomainData(samples);
+      let sum = 0;
+      for (let i = 0; i < samples.length; i++) { const v = (samples[i] - 128) / 128; sum += v * v; }
+      mic.peak = Math.max(mic.peak, Math.sqrt(sum / samples.length));
+    }, 50);
+  }
   rec.start(200);
   S.startedAt = performance.now();
   renderAll();
@@ -880,7 +892,6 @@ function createHud() {
       clearInterval(timer);
       time.textContent = '';
     }
-    cancelAnimationFrame(reveal);
   };
 
   let revealTimer = 0;

@@ -68,8 +68,8 @@ export class Ledger {
         prev,
       };
       entry.hash = sha256hex(`${prev}\n${Ledger.body(entry)}`);
-      this.entries.push(entry);
       if (this.file) await fsp.appendFile(this.file, `${JSON.stringify(entry)}\n`, { mode: 0o600 });
+      this.entries.push(entry);
       if (this.sink?.append) {
         try {
           Promise.resolve(this.sink.append(entry)).catch((err) => this.log.warn(`ledger sink failed: ${err?.message ?? err}`));

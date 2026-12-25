@@ -5,5 +5,5 @@ mkdir -p "$OUT"
 for spec in "$@"; do
   set -- ${=spec}
   look=$1; state=$2; t=$3; cam=$4
-  /Users/abd/repos/bulkhead-3d/tools/shoot.sh "film.html?look=$look&state=$state&t=$t&cam=$cam" "$OUT/$look-$state-$cam.png"
+  "${0:A:h}/shoot.sh" "film.html?look=$look&state=$state&t=$t&cam=$cam" "$OUT/$look-$state-$cam.png"
 done

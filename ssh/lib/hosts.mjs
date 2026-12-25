@@ -1,5 +1,8 @@
 // The demo fleet, the people who can request/approve, and the access policy per host class.
 // Policy lives here, on the server: the browser can ask, it cannot decide.
+import { INCIDENT_ID } from '../hostshell/world.mjs';
+
+export { INCIDENT_ID };
 
 export const HOSTS = [
   {
@@ -70,8 +73,6 @@ export function policyFor(host, status) {
     defaultMinutes: p.defaultMinutes,
   };
 }
-
-export const INCIDENT_ID = 'INC-0419';
 
 /** The reason the sheet pre-fills, so under stress the operator only has to confirm. */
 export function reasonHint(host) {

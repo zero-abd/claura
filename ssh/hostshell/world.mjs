@@ -115,7 +115,7 @@ function buildDomains(w) {
         id: suspect ? 9 : null, name, workload, uuid: uuidOf(name),
         state: suspect ? 'paused' : 'shut off', reason: suspect ? 'user' : 'shutdown',
         vcpus: suspect ? 16 : 8, memKiB: suspect ? 67_108_864 : 33_554_432,
-        cpuTimeS: suspect ? 1423.7 : 0, nic: { name: `vnet-${name.slice(3)}`, mac: macOf(name), attached: !suspect && false },
+        cpuTimeS: suspect ? 1423.7 : 0, nic: { name: `vnet-${name.slice(3)}`, mac: macOf(name), attached: false },
         pid: suspect ? 2231 : null, order: i,
       });
     });

@@ -294,6 +294,8 @@ export class SessionManager {
     state.timers.push(setTimeout(() => this.end(id, 'cert-expired').catch(() => {}), Math.max(0, left)));
     if (left > 61_000) state.timers.push(setTimeout(() => send({ type: 'warn', code: 'expiring', secondsLeft: 60 }), left - 60_000));
     state.timers.push(setInterval(() => { if (ws.readyState === WS_OPEN) ws.ping(); }, 15_000));
+    // A close during the awaits above fired before the handler existed.
+    if (ws.readyState > WS_OPEN) this.end(id, 'client-closed').catch(() => {});
     return state;
   }
 

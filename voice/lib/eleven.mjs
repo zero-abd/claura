@@ -10,6 +10,7 @@ export const MODELS = {
 };
 const ALIASES = { flash: MODELS.live, turbo: 'eleven_turbo_v2_5', multilingual: MODELS.brief, live: MODELS.live, brief: MODELS.brief };
 const LANGUAGE_CODE_MODELS = new Set(['eleven_flash_v2_5', 'eleven_turbo_v2_5']); // models that accept language_code
+export const acceptsLanguageCode = (modelId) => LANGUAGE_CODE_MODELS.has(modelId);
 export const resolveModel = (m, fallback = MODELS.live) => ALIASES[m] ?? (typeof m === 'string' && /^eleven_[a-z0-9_]+$/.test(m) ? m : fallback);
 
 export const DEFAULT_VOICE_SETTINGS = { stability: 0.5, similarity_boost: 0.75, style: 0, use_speaker_boost: true };
@@ -96,7 +97,7 @@ export function createEleven({ apiKey, log, baseUrl = BASE, fetchImpl = globalTh
     /** Text to speech. Returns the MP3 bytes. */
     async tts({ text, voiceId, modelId = MODELS.live, languageCode, outputFormat = 'mp3_44100_128', voiceSettings, timeout = 40000 }) {
       const body = { text, model_id: modelId, voice_settings: { ...DEFAULT_VOICE_SETTINGS, ...voiceSettings } };
-      if (languageCode && LANGUAGE_CODE_MODELS.has(modelId)) body.language_code = languageCode;
+      if (languageCode && acceptsLanguageCode(modelId)) body.language_code = languageCode;
       const res = await call(`/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=${outputFormat}`, { method: 'POST', json: body, accept: 'audio/mpeg', timeout });
       return Buffer.from(await res.arrayBuffer());
     },

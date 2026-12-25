@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 import { answerQuestion } from './lib/answer.mjs';
 import { chimeWav, estimateSeconds, silentMp3 } from './lib/audio.mjs';
 import { createBriefBuilder } from './lib/brief.mjs';
-import { createEleven, ElevenError, FALLBACK_VOICE_ID, MODELS, pickVoice, resolveModel } from './lib/eleven.mjs';
+import { acceptsLanguageCode, createEleven, ElevenError, FALLBACK_VOICE_ID, MODELS, pickVoice, resolveModel } from './lib/eleven.mjs';
 import { elevenKey, envFilePath, loadEnv, loadEnvFile } from './lib/env.mjs';
 import { buildIncidentContext, DEFAULT_STAGE, defaultBrief, isStage, phaseToStage } from './lib/fixtures.mjs';
 import { makeLog } from './lib/log.mjs';
@@ -186,7 +186,7 @@ export function mount(app, ctx = {}) {
     const modelId = model === 'live' ? models.live : model === 'brief' ? models.brief : resolveModel(model, models.live);
     const voice = await voiceFor(lang, voiceId);
     const kind = m === 'live' ? 'tts' : 'mock-tts';
-    const id = sha('tts', voice.id, modelId, ['eleven_flash_v2_5', 'eleven_turbo_v2_5'].includes(modelId) ? lang : '', spoken, SETTINGS_VERSION);
+    const id = sha('tts', voice.id, modelId, acceptsLanguageCode(modelId) ? lang : '', spoken, SETTINGS_VERSION);
     const name = `${kind}-${id}.mp3`;
     const file = store.file(kind, id);
     const started = Date.now();
@@ -311,6 +311,9 @@ export function mount(app, ctx = {}) {
       const allowed = Array.isArray(opt.allowedOrigins) && opt.allowedOrigins.includes(origin);
       if (!same && !allowed) throw new HttpError(403, 'cross_origin', 'Cross-origin requests to the voice API are not allowed');
     }
+    // <img> and navigation GETs from other pages carry no Origin, but browsers label them with Sec-Fetch-Site.
+    const site = req.headers['sec-fetch-site'];
+    if (!origin && (site === 'cross-site' || site === 'same-site')) throw new HttpError(403, 'cross_origin', 'Cross-origin requests to the voice API are not allowed');
     if (req.method === 'POST') {
       const ct = String(req.headers['content-type'] ?? '').toLowerCase();
       if (ct && !/^(application\/json|audio\/|video\/webm|video\/mp4|application\/octet-stream)/.test(ct)) {
