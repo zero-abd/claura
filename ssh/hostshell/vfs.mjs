@@ -25,7 +25,6 @@ export class Vfs {
     this.#build();
   }
 
-  // ------------------------------------------------------------------ path helpers
   resolve(p, cwd = '/') {
     let path = p === '~' || p.startsWith('~/') ? this.home + p.slice(1) : p;
     if (!path.startsWith('/')) path = `${cwd}/${path}`;
@@ -60,7 +59,6 @@ export class Vfs {
     return { type: 'f', mode: 'rw-r--r--', owner: 'root', group: 'root', mtime: this.w.bootMs + 60_000, content, ...o };
   }
 
-  // ------------------------------------------------------------------ queries
   stat(p) {
     return this.overlay.get(p) ?? this.nodes.get(p) ?? null;
   }
@@ -136,7 +134,6 @@ export class Vfs {
     return paths.sort();
   }
 
-  // ------------------------------------------------------------------ content
   #build() {
     const w = this.w;
     const host = w.hostname;

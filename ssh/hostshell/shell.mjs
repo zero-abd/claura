@@ -227,7 +227,6 @@ export class Shell {
   }
 
   runSimple(stage, stdin, final, rawLine) {
-    // words -> argv
     let argv = [];
     for (const w of stage.words) {
       const { text, glob } = this.expand(w);
@@ -237,12 +236,10 @@ export class Shell {
         else argv.push(text);
       } else argv.push(text);
     }
-    // VAR=value prefix / pure assignments
     while (argv.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(argv[0])) {
       const [k, ...v] = argv.shift().split('=');
       this.vars[k] = v.join('=');
     }
-    // redirects
     let toFile = null;
     let appendFile = false;
     let errDiscard = false;
@@ -313,7 +310,6 @@ export class Shell {
       name = base;
     }
 
-    // shell builtins
     switch (name) {
       case 'exit':
       case 'logout':
@@ -366,7 +362,6 @@ export class Shell {
       default:
     }
 
-    // policy gate
     const ops = this.mode === 'ops';
     if (MUTATING.has(name)) {
       if (ops && ['touch', 'mkdir', 'rm'].includes(name)) return this.opsFileOp(name, args, rawLine);

@@ -105,7 +105,6 @@ export function buildWorld({ hostId, t0, now, phase = 'quarantined', session }) 
   return world;
 }
 
-// ---------------------------------------------------------------------------------------- guests
 function buildDomains(w) {
   if (w.kind === 'bmc') return [];
   const doms = [];
@@ -206,7 +205,6 @@ function buildDf(w) {
   ];
 }
 
-// ---------------------------------------------------------------------------------------- events
 /**
  * One merged event list for dmesg, journalctl and /var/log. Kernel events carry src 'kernel'.
  * `phase` hides everything after the approval request while the quarantine is still pending.
@@ -236,7 +234,6 @@ function buildEvents(w) {
     return finish(w, ev);
   }
 
-  // --- kernel boot noise
   K(b + 0, 'Linux version 6.8.0-52-generic (buildd@lcy02-amd64-099) (x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #53-Ubuntu SMP PREEMPT_DYNAMIC Sat Jan 11 00:06:25 UTC 2025 (Ubuntu 6.8.0-52.53-generic 6.8.12)');
   K(b + 1, 'Command line: BOOT_IMAGE=/boot/vmlinuz-6.8.0-52-generic root=UUID=3b1d9e0c-6a52-4f8e-9d0e-5f8bd2c1e7aa ro intel_iommu=on iommu=pt default_hugepagesz=1G hugepagesz=1G hugepages=384 vfio-pci.disable_vga=1');
   K(b + 412, 'DMAR: IOMMU enabled');
@@ -333,7 +330,6 @@ function finish(w, ev) {
   return ev.filter((e) => e.ts <= w.now + 1000).sort((a, b) => a.ts - b.ts);
 }
 
-// ---------------------------------------------------------------------------------------- processes
 function buildProcs(w) {
   const P = [];
   const add = (user, pid, ppid, cpu, mem, vsz, rss, tty, stat, startMs, time, cmd, short) =>
@@ -392,7 +388,6 @@ function addSession(w, add) {
   add(w.user, s.pid ?? ppid + 2, ppid + 1, 0.2, 0.0, 612_480, 41_220, s.tty ?? 'pts/0', 'Ss', start, '0:00', '-claura-shell', '-claura-shell');
 }
 
-// ---------------------------------------------------------------------------------------- logins
 function buildLogins(w) {
   const rows = [];
   const s = w.session;

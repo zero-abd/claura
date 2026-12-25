@@ -22,7 +22,6 @@ function speakId(tok) {
 export function speechify(input, lang = 'en', { maxChars = 1500 } = {}) {
   let s = String(input ?? '');
 
-  // markdown and noise
   s = s
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/`([^`]*)`/g, '$1')
@@ -32,7 +31,6 @@ export function speechify(input, lang = 'en', { maxChars = 1500 } = {}) {
     .replace(/(\*\*|__|\*|_)(?=\S)([^*_]+?)(?<=\S)\1/g, '$2')
     .replace(/<think>[\s\S]*?<\/think>/gi, ' ');
 
-  // known tokens
   s = s
     .replace(/\bvGPU\b/g, 'V G P U')
     .replace(/\bvNIC(s?)\b/g, 'V NIC$1')

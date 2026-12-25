@@ -20,7 +20,6 @@ const WS_OPEN = 1;
 const iso = (ms) => new Date(ms).toISOString();
 const CHILD_ENV = { PATH: '/usr/bin:/bin:/usr/sbin:/sbin', HOME: os.homedir(), TERM: 'xterm-256color', LANG: 'en_US.UTF-8' };
 
-// ------------------------------------------------------------------------------------ transport
 let ptyModule; // undefined: not tried yet, null: unavailable
 async function loadPty(log) {
   if (ptyModule !== undefined) return ptyModule;
@@ -118,7 +117,6 @@ export function sshArgs({ files, hostId, port, user }) {
   ];
 }
 
-// ------------------------------------------------------------------------------------ recording
 /** asciicast v2: https://docs.asciinema.org/manual/asciicast/v2/ (plays in asciinema-player). */
 class Recorder {
   constructor(file, header) {
@@ -146,7 +144,6 @@ class Recorder {
   }
 }
 
-// ------------------------------------------------------------------------------------ manager
 export class SessionManager {
   constructor({ cfg, requests, targets, ledger, log, dataDir }) {
     Object.assign(this, { cfg, requests, targets, ledger, log });

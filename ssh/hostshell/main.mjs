@@ -101,7 +101,6 @@ function finish(code = 0) {
   process.exit(code);
 }
 
-// ---- non-interactive use (ssh host 'command' or piped stdin)
 if (process.env.SSH_ORIGINAL_COMMAND || !process.stdin.isTTY) {
   const run = (line) => {
     const r = shell.runLine(line);
@@ -121,7 +120,6 @@ if (process.env.SSH_ORIGINAL_COMMAND || !process.stdin.isTTY) {
     });
   }
 } else {
-  // ---- interactive session
   const forensic = mode === 'forensic';
   const left = () => Math.max(0, Math.round((cert.validBeforeMs - Date.now()) / 1000));
   const meta = HOST_META[hostId];

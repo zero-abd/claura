@@ -70,7 +70,6 @@ export function createMemoryLedger(max = 200) {
   };
 }
 
-// ------------------------------------------------------------------ small helpers
 function readStream(req, limit) {
   return new Promise((resolve, reject) => {
     const chunks = [];
@@ -115,7 +114,6 @@ export function guessLang(text) {
 
 const VOICE_ID_RE = /^[A-Za-z0-9]{10,40}$/;
 
-// ------------------------------------------------------------------ mount
 /**
  * @param {import('express').Express} app  an Express 5 app (or Router)
  * @param {object} ctx
@@ -153,7 +151,6 @@ export function mount(app, ctx = {}) {
     try { await ledger.append({ actor: 'voice', ...entry }); } catch (e) { log.warn(`ledger append failed: ${e.message}`); }
   };
 
-  // ---------------------------------------------------------------- voice selection
   let defaultVoice = null;
   async function ensureDefaultVoice() {
     if (defaultVoice) return defaultVoice;
@@ -181,7 +178,6 @@ export function mount(app, ctx = {}) {
     return ensureDefaultVoice();
   }
 
-  // ---------------------------------------------------------------- text to speech (cached)
   async function speak({ text, lang = 'en', voiceId, model = 'live', raw = false }) {
     const spoken = raw ? String(text ?? '').trim() : speechify(text, lang, { maxChars: MAX_TTS_CHARS });
     if (!spoken) throw new HttpError(400, 'empty_text', 'There is no text to speak');
@@ -216,7 +212,6 @@ export function mount(app, ctx = {}) {
     return { file, name, cached, chars: spoken.length, model: modelId, voice, mode: m, spoken, url: `${base}/audio/${name}` };
   }
 
-  // ---------------------------------------------------------------- speech to text
   async function transcribe(buf, mime) {
     if (!buf?.length) throw new HttpError(400, 'empty_audio', 'No audio was received');
     if (mode() === 'mock') return { text: env.CLAURA_VOICE_MOCK_TRANSCRIPT || 'Is the host contained?', languageCode: 'eng', mock: true };
@@ -225,7 +220,6 @@ export function mount(app, ctx = {}) {
     return { text: r.text, languageCode: r.languageCode, languageProbability: r.languageProbability, mock: false };
   }
 
-  // ---------------------------------------------------------------- context + brief sources
   const resolveStage = (q = {}) => (isStage(q.stage) ? q.stage : phaseToStage(q.phase) ?? defaultStage);
 
   async function getContext({ stage, incidentId, lang, req }) {
@@ -251,7 +245,6 @@ export function mount(app, ctx = {}) {
     return { input: defaultBrief(stage), from: 'default' };
   }
 
-  // ---------------------------------------------------------------- the ask pipeline (shared by JSON and NDJSON)
   async function* askPipeline({ audio, mime, transcript, lang: langHint, stage, incidentId, req, signal }) {
     const t0 = Date.now();
     const timings = {};
@@ -289,7 +282,6 @@ export function mount(app, ctx = {}) {
     yield { type: 'done', timings };
   }
 
-  // ---------------------------------------------------------------- http plumbing
   function sendError(res, e) {
     let status = 500;
     let code = 'voice_error';
@@ -353,7 +345,6 @@ export function mount(app, ctx = {}) {
     );
   }
 
-  // ---------------------------------------------------------------- routes
   app.get(`${base}/status`, handle(async (_req, res) => {
     const voice = await ensureDefaultVoice();
     const nem = await nemotron.status();
@@ -512,7 +503,6 @@ export function mount(app, ctx = {}) {
     res.type('text/javascript').sendFile('ui.js', { root: HERE, maxAge: 0, dotfiles: 'deny' });
   });
 
-  // ---------------------------------------------------------------- warm-up (opt-in) and handle
   if (opt.prewarm === true) {
     nemotron.prewarm().then((ok) => {
       if (!ok) return;

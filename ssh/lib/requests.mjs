@@ -178,7 +178,6 @@ export class Requests {
     return req;
   }
 
-  /** Called when the session ends. */
   async sessionEnded(req, reason) {
     if (req.terminal) return;
     req.terminal = reason === 'cert-expired' ? 'expired' : 'closed';

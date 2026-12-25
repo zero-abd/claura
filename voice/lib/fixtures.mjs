@@ -21,7 +21,6 @@ export function phaseToStage(phase) {
   }
 }
 
-// ---- Scribe's plain-language briefs (English), same shape the War Room renders.
 const KNOW_CONTAIN = ['It started on one server, b14-gpu-07', 'It was stopped before the management network', '2 exposed passwords are revoked'];
 const DONT = ['Whether any data was read first', 'How the attacker found the flaw'];
 const H1 = 'An AI workload inside a virtual machine tried to break out and reach the server underneath it.';
