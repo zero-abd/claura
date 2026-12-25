@@ -7,18 +7,19 @@ import { hash } from "../util";
 const ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"; // 31 symbols
 const group = (s: string) => `${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8, 12)}`;
 
-/** A fresh random code. Rejection sampling, so every symbol is equally likely (no modulo bias). */
-export function generateCode(): string {
+/** `len` random symbols. Rejection sampling, so every symbol is equally likely (no modulo bias). */
+export function randomCode(len: number): string {
   let out = "";
-  const buf = new Uint8Array(32);
-  while (out.length < 12) {
+  const buf = new Uint8Array(48);
+  while (out.length < len) {
     crypto.getRandomValues(buf);
     for (const b of buf) {
-      if (b < 248 && out.length < 12) out += ALPHABET[b % 31]; // 248 = 31 * 8
+      if (b < 248 && out.length < len) out += ALPHABET[b % 31]; // 248 = 31 * 8
     }
   }
-  return group(out);
+  return out;
 }
+export const generateCode = () => group(randomCode(12));
 /** A repeatable code for demo recordings (?demo=1): the same seed always gives the same code. */
 export function codeFromSeed(seed: number): string {
   let out = "";

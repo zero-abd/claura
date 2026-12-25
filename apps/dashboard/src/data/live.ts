@@ -10,6 +10,7 @@
 import { DbConnection } from "../module_bindings";
 import type { Capabilities, DataSource } from "./source";
 import { OK, fail } from "./types";
+import { randomCode } from "./codes";
 import type {
   AssetStatus,
   Brief,
@@ -195,6 +196,7 @@ export class LiveSource implements DataSource {
 
   private conn: DbConnection | null = null; // the connection the views read from: the last one that finished syncing
   private wire: DbConnection | null = null; // the connection writes go through
+  private latest: DbConnection | null = null; // the connection most recently started, connected or not
   private idHex = "";
   private applied = false;
   private snapPending = true;
@@ -272,10 +274,12 @@ export class LiveSource implements DataSource {
       .onConnect((c, identity, token) => this.onConnect(c, hexOf(identity), token, stored))
       .onConnectError((_c, e) => this.onFail(`could not connect: ${errText(e)}`))
       .onDisconnect((_c, e) => {
+        if (mine !== this.latest) return; // a connection we already replaced (forgetIdentity)
         if (this.wire === mine) this.wire = null;
         this.onFail(e ? `connection lost: ${errText(e)}` : "connection closed");
       })
       .build();
+    this.latest = mine;
   }
   private onConnect(c: DbConnection, idHex: string, token: string, stored: string | undefined) {
     this.idHex = idHex;
@@ -840,14 +844,7 @@ export class LiveSource implements DataSource {
   /** A fresh single-use code: 18 symbols from a 31-symbol alphabet is about 89 bits (the module asks for 80 or more).
    *  Exactly 18 characters so "claura://join/<code>" still fits the 32-byte QR. */
   newCode(): string {
-    const A = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
-    let out = "";
-    const buf = new Uint8Array(48);
-    while (out.length < 18) {
-      crypto.getRandomValues(buf);
-      for (const b of buf) if (b < 248 && out.length < 18) out += A[b % 31];
-    }
-    return out;
+    return randomCode(18);
   }
 
   /** Enroll this browser's identity with a break-glass code an admin handed over. The module consumes the code. */
