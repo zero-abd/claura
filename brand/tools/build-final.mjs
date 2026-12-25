@@ -1,14 +1,17 @@
 // Final assets for the recommended concept (Cradle).
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import paper from 'paper-jsdom';
 import * as g from './geo.mjs';
 import { CRADLE } from './concepts.mjs';
 import { WM } from './lockup.mjs';
 
-const OUT = '/Users/abd/repos/claura-brand';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = ROOT;
 const k = g.cradleC(CRADLE);
 const RING = k.d;
-const ORB = (() => { const { cx, cy, orb } = CRADLE; return `M${cx - orb} ${cy}a${orb} ${orb} 0 1 0 ${2 * orb} 0a${orb} ${orb} 0 1 0-${2 * orb} 0z`; })();
+const ORB = g.orbPath(CRADLE);
 const bounds = g.P(RING).bounds; // mark bbox
 const O = '#FF5A1F', INK = '#0B0C0E';
 

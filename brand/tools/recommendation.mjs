@@ -1,13 +1,16 @@
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as g from './geo.mjs';
 import { concepts, CRADLE } from './concepts.mjs';
 import { layersToSvg } from './svg.mjs';
 import { WM } from './lockup.mjs';
 
-const OUT = '/Users/abd/repos/claura-brand';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = ROOT;
 const pick = (slug) => concepts.find((c) => c.slug === slug);
 const k = g.cradleC(CRADLE);
-const ORB = (() => { const { cx, cy, orb } = CRADLE; return `M${cx - orb} ${cy}a${orb} ${orb} 0 1 0 ${2 * orb} 0a${orb} ${orb} 0 1 0-${2 * orb} 0z`; })();
+const ORB = g.orbPath(CRADLE);
 const bb = g.P(k.d).bounds;
 const mark = (size, seal = '#FF5A1F') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${bb.x} ${bb.y} ${bb.width} ${bb.height}" height="${size}" width="${(size * bb.width / bb.height).toFixed(1)}"><path fill="#FF5A1F" d="${k.d}"/><path fill="${seal}" d="${ORB}" style="transition:none"/></svg>`;
 const word = (h, fill = '#fff') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -${WM.capH + 1.5} ${WM.width} ${WM.capH + 3}" height="${h}" width="${(h * WM.width / (WM.capH + 3)).toFixed(1)}"><path fill="${fill}" d="${WM.d}"/></svg>`;

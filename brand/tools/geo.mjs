@@ -35,6 +35,7 @@ export function cRingD(cx, cy, r, w, gc, gap, round = true) {
   return bandD(cx, cy, r, w, a0, a1, { start: c, end: c });
 }
 
+export const orbPath = ({ cx, cy, orb }) => `M${cx - orb} ${cy}a${orb} ${orb} 0 1 0 ${2 * orb} 0a${orb} ${orb} 0 1 0-${2 * orb} 0z`;
 export const P = (d) => new paper.CompoundPath(d);
 export const circle = (cx, cy, r) => new paper.Path.Circle({ center: [cx, cy], radius: r });
 export const rrect = (x, y, w, h, r) =>

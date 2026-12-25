@@ -1,8 +1,11 @@
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { concepts } from './concepts.mjs';
 import { notes } from './notes.mjs';
 import { layersToSvg } from './svg.mjs';
-const OUT = '/Users/abd/repos/claura-brand/concepts';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = `${ROOT}/concepts`;
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
 const index = [];
 concepts.forEach((c, i) => {

@@ -1,10 +1,13 @@
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { concepts } from './concepts.mjs';
 import { layersToSvg } from './svg.mjs';
 import { lockupSvg } from './lockup.mjs';
 import { notes } from './notes.mjs';
 
-const OUT = '/Users/abd/repos/claura-brand';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = ROOT;
 const top3 = new Set((process.env.TOP3 || '').split(',').filter(Boolean));
 const rec = process.env.REC || '';
 const list = concepts;
