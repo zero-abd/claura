@@ -109,7 +109,6 @@ function layout(W: number): Layout {
   };
 }
 
-/* ── one frame at incident time t ── */
 const NONE = 0;
 const INK = 1;
 const SIGNAL = 2;
@@ -174,7 +173,6 @@ function frame(L: Layout, t: number, out: Uint8Array): void {
   }
 }
 
-/* ── wiring ── */
 const PLAY = `<path d="M8.2 5.6v12.8l10-6.4z"/>`;
 const PAUSE = `<rect x="7" y="5.6" width="3.6" height="12.8" rx="1"/><rect x="13.4" y="5.6" width="3.6" height="12.8" rx="1"/>`;
 

@@ -54,7 +54,6 @@ export class SpacetimeClauraDb implements ClauraDb {
     private readonly approverAuth?: DbAuth,
   ) {}
 
-  // ---- connection + enrollment -------------------------------------------
   private open(token: string | undefined): Promise<{ conn: DbConnection; identity: Identity; token: string }> {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(
@@ -171,7 +170,6 @@ export class SpacetimeClauraDb implements ClauraDb {
     }
   }
 
-  // ---- reducers -----------------------------------------------------------
   resetDemo() { return this.call('reset_demo', () => this.c().reducers.resetDemo({})); }
   ingestSignal(source: string, message: string, host: string, vm: string) {
     return this.call('ingest_signal', () => this.c().reducers.ingestSignal({ source, message, host, vm }));
@@ -228,7 +226,6 @@ export class SpacetimeClauraDb implements ClauraDb {
       this.c().reducers.setIncidentClassification({ incidentId, category, functionalImpact, informationImpact, recoverability }));
   }
 
-  // ---- reads (local replica) ---------------------------------------------
   hosts(): HostRow[] {
     return [...this.c().db.host.iter()].map(r => ({ host: r.host, hall: r.hall, rack: r.rack, status: r.status }));
   }

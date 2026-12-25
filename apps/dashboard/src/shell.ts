@@ -164,7 +164,6 @@ export function shellHTML(views: string): string {
   </div>`;
 }
 
-// ------------------------------------------------------------------ render
 const SUB: Record<View, (ph: Phase) => string> = {
   overview: (ph) => (ph === "nominal" ? "All clear" : ph === "contained" || ph === "report" ? "Contained" : "Breach in progress"),
   incident: (ph) => (ph === "nominal" ? "No open incident" : info().id),
@@ -244,7 +243,6 @@ export function renderShell(ph: Phase) {
   }
 }
 
-// ------------------------------------------------------------------ approval sheet
 function renderHostSheet(open: boolean) {
   const sheet = $("#hostSheet");
   const v = open ? "1" : "0";
@@ -320,7 +318,6 @@ export function renderSheet(ph: Phase) {
 
 const closePersonQuiet = () => void closePerson();
 
-// ------------------------------------------------------------------ live: the source indicator and the approval content
 /** The "Live · SpacetimeDB Maincloud" / "Replay" line in the isolation popover, and the link dot on the Isolated button. */
 function renderSource() {
   const row = document.getElementById("srcRow");

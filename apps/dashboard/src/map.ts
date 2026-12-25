@@ -154,7 +154,6 @@ export class FacilityMap {
     const arrived = (d: (typeof DESTS)[number]) =>
       parts.filter((p) => p.dest === d && s.r >= p.t0 + PART_DUR).map((p) => s.r - (p.t0 + PART_DUR));
 
-    // ---- halls
     for (let h = 0; h < 4; h++) {
       const hx = g.padX + h * (g.hallW + g.gapX);
       const hot = inc && h === HOT_HALL && !contained;

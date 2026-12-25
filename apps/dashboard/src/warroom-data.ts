@@ -2,8 +2,6 @@
 // People, messages, tasks, decisions and the brief come from the data layer (src/data): scripted today, live later.
 import type { ChannelId } from "./data/types";
 
-export type { ChannelId };
-
 export const BANNER = "Out-of-band channel · not on the corporate network · email and phones not required";
 
 export interface Channel {

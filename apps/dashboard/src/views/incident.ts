@@ -183,7 +183,6 @@ export const incident = {
     const hero = $("#hero");
     setAttr(hero, "data-tone", ph === "nominal" ? "nominal" : done ? "contained" : "breach");
 
-    // ---- hero
     const pillText =
       ph === "nominal" ? "All clear" : ph === "breach" ? "Breach in progress" : ph === "approval" ? "Needs your approval" : ph === "isolating" ? "Quarantining" : "Contained";
     setText($("#pillText"), pillText);
@@ -215,7 +214,6 @@ export const incident = {
       setText($("#ttcNum"), t.toFixed(1));
     }
 
-    // ---- NIST phase rail along the bottom of the hero, and the data scope card
     const dd = data();
     setHTML($("#heroPhases"), `p${dd.version()}:${S.started}`, () => phaseRailHTML(phaseSteps(), S.started));
     scopeCard.render();
@@ -224,12 +222,10 @@ export const incident = {
     setText($("#dtCat"), incRow?.category ?? "–");
     setText($("#dtCmd"), cmd ? `${cmd.name} · ${cmd.title}` : "–");
 
-    // ---- attack path
     setText($("#pathHead"), updatePath($("#path"), { started: S.started, r: S.r, u: U() }, S.amb));
 
     if (live) this.renderLiveFacts(I);
 
-    // ---- agents (one live line each)
     for (const a of AGENTS) {
       const n = agentNow(a);
       const row = $(`#ar-${a.id}`);
@@ -242,7 +238,6 @@ export const incident = {
       setText(chip.querySelector("span"), n.status);
     }
 
-    // ---- containment steps
     STEPS.forEach((st, i) => {
       const s = stepState(i);
       const el = $(`[data-key="step:${i + 1}"]`);
@@ -386,7 +381,6 @@ export const incident = {
             .join(""),
     );
 
-    // ---- blast radius
     if (isLive()) {
       const b = LV.blast();
       setText($("#blVal"), b.scored ? `risk ${b.score}` : "scoring");

@@ -48,7 +48,6 @@ import { toast } from "./toast";
 
 const VIEW_MODULES = { overview, incident, warroom, scope, shells, agents, policy, reports, integrations, access } as const;
 
-// ------------------------------------------------------------------ boot DOM
 let map!: FacilityMap;
 let stageEl!: HTMLElement;
 
@@ -114,7 +113,6 @@ function setView(v: View, animate: boolean) {
   window.dispatchEvent(new CustomEvent("bulkhead:view", { detail: v }));
 }
 
-// ------------------------------------------------------------------ render
 let lastPhase: Phase | null = null;
 function refreshTips() {
   const v = window.claura?.voice;
@@ -147,7 +145,6 @@ function render() {
   }
 }
 
-// ------------------------------------------------------------------ engine loop
 let last = performance.now();
 function frame(now: number) {
   const dt = Math.min(0.25, Math.max(0, (now - last) / 1000));
@@ -185,7 +182,6 @@ function settle(fn: () => void) {
   );
 }
 
-// ------------------------------------------------------------------ API
 function ownerView(key: string): View | null {
   const el = document.querySelector(`.disc[data-key="${key}"]`);
   const v = el?.closest(".view") as HTMLElement | null;
@@ -293,7 +289,6 @@ const api = {
     });
   },
 
-  // ---- navigation + disclosures (new)
   /** 'overview' | 'incident' | 'warroom' | 'scope' | 'shells' | 'agents' | 'policy' | 'reports' | 'access' */
   go(view: View) {
     if (!VIEWS.includes(view)) return false;
@@ -369,7 +364,6 @@ const api = {
     render();
     return true;
   },
-  // ---- access control, scope, documentation (new)
   /** Open or close the "Isolated · out-of-band" popover: popover('isolation') | popover(null). */
   popover(name: "isolation" | null) {
     S.popover = name;
@@ -588,7 +582,6 @@ function printCard() {
   window.requestAnimationFrame(() => window.print());
 }
 
-// ------------------------------------------------------------------ live mode
 /** Approve the pending quarantine through the module's approve reducer (it records the approver from the caller's identity). */
 function liveApprove(): boolean {
   const s = liveSource();
@@ -619,7 +612,6 @@ function stopLive() {
   api.reset();
 }
 
-// ------------------------------------------------------------------ input
 document.addEventListener("click", (e) => {
   const t = e.target as HTMLElement;
 
@@ -751,7 +743,6 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// ------------------------------------------------------------------ boot
 installSprings();
 build();
 exposeApi();

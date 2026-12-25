@@ -12,7 +12,6 @@ export const SCRIBE_FILED_U = 5.0; // report filed at u=5.0 (T+12.4)
 export const SCRIPT_END_U = 6.6; // last scripted motion (T+14.0)
 
 export const FACILITY = "DFW-2 · AI Compute Campus";
-export const CLOCK_BASE = { h: 2, m: 14, s: 7 }; // 02:14:07, frozen until play()
 export const TIMEZONE = "CST";
 
 export const INCIDENT = {
@@ -187,10 +186,6 @@ export const AMBIENT_TEMPLATES = [
 export function hex(n: number, len: number): string {
   return (Math.abs(Math.floor(n)) % 16 ** len).toString(16).padStart(len, "0");
 }
-
-// ---------------------------------------------------------------------------
-// Additions for the Liquid Glass UI. Everything above is unchanged (timings!).
-// ---------------------------------------------------------------------------
 
 export const LAST_INCIDENT = { id: "INC-0418", ttc: 8.1, when: "6 days ago", title: "Suspicious ptrace from a sandboxed agent" };
 export const FLEET = { hosts: "2,048", vms: "18,432", agents: "61,207", meanTtc: "11.8", incidents30d: 23 };

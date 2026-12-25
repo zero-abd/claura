@@ -41,7 +41,6 @@ const isAdmin = () => data().me().role === "admin";
 const refOf = (code: string) => hash(...Array.from(code, (c) => c.charCodeAt(0))).toString(36).slice(2, 8);
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-// ------------------------------------------------------------------ the page
 const tile = (id: string, label: string, sub = "") => `<div class="tile"><b id="${id}">–</b><span>${label}</span>${sub ? `<em id="${id}s">${sub}</em>` : ""}</div>`;
 
 export const access = {
@@ -195,7 +194,6 @@ function personRow(p: Person, now: number): string {
   );
 }
 
-// ------------------------------------------------------------------ the Add person sheet
 export function personSheetHTML(): string {
   return `<section class="sheet person-sheet" id="personSheet" role="dialog" aria-modal="true" aria-labelledby="personTitle" data-open="0" data-s="form" inert>
     <div class="sheet-pane ps-form">

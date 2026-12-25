@@ -142,7 +142,6 @@ export const reports = {
     const filed = lv ? !!rep : S.A !== null && U() >= SCRIBE_FILED_U;
     const ap = approverOf(d);
 
-    // ---- card head
     if (lv) setText($("#rep419 .rep-main b"), `${I.id} · ${I.title}`);
     const who = `${ap?.name ?? commander?.name ?? "RK"} · ${ap?.title ?? commander?.title ?? "Incident Commander"}`;
     setText($("#r419sub"), lv ? (filed ? `Filed · approved by ${who}` : inc.status === "contained" ? "Scribe is writing" : "In progress") : S.A === null ? "In progress" : filed ? `Filed · approved by ${who}` : "Scribe is writing");
@@ -157,7 +156,6 @@ export const reports = {
     setAttr(chip, "data-tone", filed ? "done" : "busy");
     setText(chip.querySelector("span"), filed ? "Filed" : "Scribe writing");
 
-    // ---- document header
     const events = d.events();
     const newest = events.reduce((t, e) => Math.max(t, e.at), inc.openedAt);
     setText($("#docTitle"), `${I.id} · ${inc.title}`);
@@ -168,7 +166,6 @@ export const reports = {
     setAttr(live, "data-s", filed ? "filed" : "live");
     setText(live.querySelector("span"), filed ? `Filed · updated ${fmtClock(newest)}` : `Live · updated ${fmtClock(newest)}`);
 
-    // ---- 1 identification
     const firstSignal = events[0];
     setHTML($("#docIdent"), `i${v}`, () => {
       const f = (k: string, val: string, cls = "") => `<div class="${cls}"><dt>${k}</dt><dd>${val}</dd></div>`;
@@ -186,10 +183,8 @@ export const reports = {
       );
     });
 
-    // ---- 2 phases
     setHTML($("#docPhases"), `p${v}`, () => phaseStepperHTML(phaseSteps()));
 
-    // ---- 3 timeline
     setText($("#rsTlVal"), plural(events.length, "entry", "entries"));
     setHTML($("#tlRows"), `t${v}`, () =>
       events
@@ -201,13 +196,11 @@ export const reports = {
         .join(""),
     );
 
-    // ---- 4 actions and authorization
     const props = d.proposals();
     const humanN = props.filter((p) => p.policyMode === "approval" && p.decidedBy).length;
     setText($("#rsAcVal"), props.length ? `${plural(props.length, "action")} · ${humanN ? plural(humanN, "human approval") : "no human approval yet"}` : "none yet");
     setHTML($("#docActions"), `a${v}`, () => actionsTable(props, d.me(), commander?.title ?? "Incident Commander"));
 
-    // ---- 5 scope of compromised data
     const assets = d.assets().slice().sort((a, b) => scopeRank(b.status) - scopeRank(a.status) || a.name.localeCompare(b.name));
     setText($("#rsScVal"), assets.length ? scopeSummaryText(assets, 3) : "none classified");
     setHTML($("#docScope"), `s${v}`, () =>
@@ -221,7 +214,6 @@ export const reports = {
         : `<p class="doc-none">Nothing classified yet.</p>`,
     );
 
-    // ---- 6 evidence and chain of custody
     const ev = d.evidence();
     setText($("#rsEvVal"), ev.length ? `${plural(ev.length, "file")} · hashes verified` : "none yet");
     setHTML($("#docEvidence"), `e${v}`, () =>
@@ -238,7 +230,6 @@ export const reports = {
         : `<p class="doc-none">Scribe has not captured anything yet.</p>`,
     );
 
-    // ---- 7 communications and decisions
     const decs = d.decisions();
     setText($("#rsCmVal"), `${plural(decs.length, "decision")} · ${plural(CHANNELS.length, "channel")}`);
     setHTML($("#docComms"), `c${v}`, () => {

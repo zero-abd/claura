@@ -19,7 +19,6 @@ export const STEP_ACTIONS = ["isolate_network", "revoke_credentials", "cordon_ho
 const FINAL_ACTION = "quarantine_host";
 const SETTLED = new Set(["executed", "approved"]);
 
-// ------------------------------------------------------------------ a snapshot of the rows, once per version
 interface Snap {
   inc: IncidentRow | null;
   props: Proposal[];
@@ -150,7 +149,6 @@ function info(): IncidentInfo {
 }
 const HOOKS: LiveHooks = { stepState, stepProgress, agentNow, ttc, info };
 
-// ------------------------------------------------------------------ the virtual script clock
 const CLK = { lastInc: 0, lastPending: 0 };
 /** Where the film's clock stands once this step has been done: the step's end. Capture stops just short of failover's start. */
 const STEP_CLOCK = STEPS.map((s, i) => (i === 4 ? s.end - 0.01 : s.end));
@@ -229,7 +227,6 @@ export function leaveLive() {
   LIVE.hooks = null;
 }
 
-// ------------------------------------------------------------------ text for the views
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
 export interface SigLine {
@@ -363,7 +360,6 @@ export function modelLabel(): string {
   return "mixed: some agents on fallback";
 }
 
-// ------------------------------------------------------------------ the containment card and the approval sheet
 export function stepRight(i: number, s: StepState): string {
   const sn = snap();
   const p = sn.step[i];

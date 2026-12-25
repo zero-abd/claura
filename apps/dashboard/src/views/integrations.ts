@@ -9,7 +9,7 @@ import { features, hookOf, retryFeatures, type Feature } from "../features";
 // with its own empty page: the console works without any of this.
 
 const STATUS_LABEL = { live: "Live", mock: "Mock", down: "Down" } as const;
-const ui = { open: new Set<string>(), mounted: new Set<string>() };
+const ui = { open: new Set<string>() };
 
 /** Features not in the health list but present on window.claura.integrations (a module attached itself) are shown too. */
 function merged(): Feature[] {
@@ -125,7 +125,6 @@ export async function toggleFeature(name: string): Promise<void> {
   mount.hidden = false;
   try {
     await hook.open(mount);
-    ui.mounted.add(name);
   } catch (e) {
     mount.innerHTML = `<p class="int-err">This module could not open: ${esc(e instanceof Error ? e.message : String(e))}</p>`;
   }

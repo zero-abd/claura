@@ -10,7 +10,6 @@
 
 export type Ts = number;
 
-// ------------------------------------------------------------------ access control
 export type OperatorRole = "admin" | "commander" | "legal" | "exec" | "comms" | "vendor" | "responder" | "agent";
 /** Roles an admin can hand out with a break-glass code (agents are service identities, never enrolled by a person). */
 export const ENROLLABLE_ROLES: OperatorRole[] = ["commander", "legal", "exec", "comms", "vendor", "responder", "admin"];
@@ -42,7 +41,6 @@ export interface Stakeholder {
   verifiedOutOfBand: boolean;
 }
 
-// ------------------------------------------------------------------ war room
 export type ChannelId = "#command" | "#legal" | "#exec" | "#comms-pr" | "#vendors";
 export type MessageKind = "human" | "agent" | "system";
 /** table `message` */
@@ -86,7 +84,6 @@ export interface Brief {
   author: string;
 }
 
-// ------------------------------------------------------------------ scope
 export type Classification = "restricted" | "confidential" | "internal";
 export type AssetStatus =
   | "intact"
@@ -119,7 +116,6 @@ export interface DataAsset {
   updatedAt: Ts;
 }
 
-// ------------------------------------------------------------------ incident documentation
 export type NistPhase = "detection_analysis" | "containment" | "eradication" | "recovery" | "post_incident";
 export const NIST_PHASES: NistPhase[] = ["detection_analysis", "containment", "eradication", "recovery", "post_incident"];
 
@@ -185,7 +181,6 @@ export interface EvidenceItem {
   custody: CustodyStep[];
 }
 
-// ------------------------------------------------------------------ session
 export interface Me {
   identity: string;
   name: string;

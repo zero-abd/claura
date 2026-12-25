@@ -77,7 +77,6 @@ b {
   outline-offset: 2px;
 }
 
-/* ------------------------------------------------------------ wallpaper */
 .wallpaper {
   position: fixed;
   inset: 0;
@@ -177,7 +176,6 @@ body[data-tone="contained"] .wp.green {
   background: radial-gradient(ellipse 85% 75% at 50% 42%, transparent 45%, rgba(0, 0, 0, 0.5) 100%);
 }
 
-/* ------------------------------------------------------------ glass material */
 .glass,
 .sidebar,
 .toolbar,
@@ -263,7 +261,6 @@ body[data-tone="contained"] .wp.green {
   backdrop-filter: blur(46px) saturate(1.8);
 }
 
-/* ------------------------------------------------------------ shell */
 .app {
   position: fixed;
   inset: 0;
@@ -641,7 +638,6 @@ body[data-tone="breach"] .nav-dot {
   }
 }
 
-/* ------------------------------------------------------------ type */
 .h-title {
   font: 600 46px/1.04 var(--font);
   letter-spacing: -0.038em;
@@ -657,7 +653,6 @@ body[data-tone="breach"] .nav-dot {
   margin-bottom: 26px;
 }
 
-/* ------------------------------------------------------------ disclosure */
 .disc-body {
   display: grid;
   grid-template-rows: 0fr;
@@ -761,7 +756,6 @@ body[data-tone="breach"] .nav-dot {
   padding: 2px 22px 22px 70px;
 }
 
-/* ------------------------------------------------------------ chips + buttons */
 .pill {
   display: inline-flex;
   align-items: center;
@@ -790,13 +784,9 @@ body[data-tone="breach"] .nav-dot {
   box-shadow: 0 0 10px rgba(var(--tone-rgb), 0.9);
 }
 .pill-mark {
-  width: 19px;
-  height: 19px;
-  flex: none;
-}
-.pill-mark {
   width: 21px;
   height: 21px;
+  flex: none;
 }
 body[data-tone="nominal"] .pill-mark,
 body:not([data-tone="nominal"]) .pill-dot {
@@ -987,7 +977,6 @@ body[data-tone="breach"] .pill-mark {
   display: none;
 }
 
-/* segmented control */
 .seg {
   position: relative;
   display: inline-flex;
@@ -1036,7 +1025,6 @@ body[data-tone="breach"] .pill-mark {
   opacity: 0;
 }
 
-/* iOS-style switch */
 .switch {
   position: relative;
   flex: none;
@@ -1117,7 +1105,6 @@ body[data-tone="breach"] .pill-mark {
     visibility 0s linear 0.8s;
 }
 
-/* ------------------------------------------------------------ overview */
 .o-hero {
   display: flex;
   align-items: flex-end;
@@ -1288,7 +1275,6 @@ body[data-tone="breach"] .pill-mark {
   margin-left: 4px;
 }
 
-/* ------------------------------------------------------------ incident hero */
 .hero {
   height: 352px;
   border-radius: 44px;
@@ -1415,7 +1401,6 @@ body[data-tone="breach"] .pill-mark {
   margin-top: 2px;
 }
 
-/* ------------------------------------------------------------ cards */
 .card {
   border-radius: 34px;
   padding: 22px 28px 18px;
@@ -1435,9 +1420,6 @@ body[data-tone="breach"] .pill-mark {
 .card-head .meta {
   color: var(--ink-3);
   font-size: 15px;
-}
-.stack-gap > * + * {
-  margin-top: 18px;
 }
 .path-card {
   margin-top: 14px;
@@ -1468,7 +1450,6 @@ body[data-tone="breach"] .pill-mark {
   margin-top: 18px;
 }
 
-/* ------------------------------------------------------------ attack path */
 .path {
   --circle: 70px;
   --top: 10px;
@@ -1707,7 +1688,6 @@ body[data-tone="breach"] .pill-mark {
     inset 0 0 0 1.5px rgba(255, 255, 255, 0.28);
 }
 
-/* ------------------------------------------------------------ agents (compact) */
 .arow {
   appearance: none;
   border: 0;
@@ -1809,7 +1789,6 @@ body[data-tone="breach"] .pill-mark {
   display: inline-block;
 }
 
-/* ------------------------------------------------------------ containment steps */
 .steps {
   margin: 0 -8px;
 }
@@ -1974,7 +1953,6 @@ body[data-tone="contained"] .step[data-s="done"] .s-mark {
   box-shadow: inset 0 1px 0 var(--hair);
 }
 
-/* ------------------------------------------------------------ signal stream, facts, tiles */
 .sig {
   max-height: 300px;
   overflow-y: auto;
@@ -2108,7 +2086,6 @@ body[data-tone="contained"] .step[data-s="done"] .s-mark {
   font-variant-numeric: tabular-nums;
 }
 
-/* ------------------------------------------------------------ agents view */
 .agent-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2253,7 +2230,6 @@ body[data-tone="contained"] .step[data-s="done"] .s-mark {
   box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.28);
 }
 
-/* ------------------------------------------------------------ policy view */
 .p-flow {
   display: flex;
   align-items: center;
@@ -2369,7 +2345,6 @@ body[data-tone="contained"] .step[data-s="done"] .s-mark {
   flex: none;
 }
 
-/* ------------------------------------------------------------ reports view */
 .rep {
   border-radius: 34px;
   overflow: hidden;
@@ -2533,7 +2508,6 @@ body[data-tone="contained"] .step[data-s="done"] .s-mark {
   color: var(--ink-3);
 }
 
-/* ------------------------------------------------------------ approval sheet */
 .scrim {
   position: fixed;
   inset: 0;
@@ -2753,7 +2727,6 @@ html[data-demo="1"] .devdock {
   height: 17px;
 }
 
-/* ------------------------------------------------------------ settle + accessibility */
 .no-anim .app *,
 .no-anim .sheet,
 .no-anim .scrim,
@@ -2810,7 +2783,6 @@ html[data-demo="1"] .devdock {
   }
 }
 
-/* ------------------------------------------------------------ war room */
 .wr-chip {
   display: inline-flex;
   align-items: center;
@@ -3353,7 +3325,6 @@ html[data-demo="1"] .devdock {
   border-radius: 14px;
 }
 
-/* ------------------------------------------------------------ hooks: tooltips, mic, hosts, shells */
 [data-tip] {
   position: relative;
 }
@@ -3473,7 +3444,6 @@ html[data-demo="1"] .devdock {
   position: relative;
   z-index: 2;
 }
-/* host sheet */
 .host-sheet {
   width: 540px;
 }
@@ -3545,7 +3515,6 @@ html[data-demo="1"] .devdock {
   width: 16px;
   height: 16px;
 }
-/* shells */
 .shell-panel {
   height: calc(100vh - 146px);
   min-height: 560px;
@@ -3680,7 +3649,6 @@ html[data-demo="1"] .devdock {
   box-shadow: inset 0 0 0 1px rgba(var(--c), 0.34);
 }
 
-/* ------------------------------------------------------------ nav badge and admin tag */
 .nav-badge {
   margin-left: auto;
   min-width: 22px;
@@ -3732,7 +3700,6 @@ html[data-demo="1"] .devdock {
   opacity: 0;
 }
 
-/* ------------------------------------------------------------ toolbar: people on shift, isolation pill */
 .av {
   background: linear-gradient(160deg, #6d7cff, #3a46c8);
 }
@@ -3982,7 +3949,6 @@ html[data-demo="1"] .devdock {
   animation: pulse 2.6s ease-in-out infinite;
 }
 
-/* ------------------------------------------------------------ NIST phase rail (Incident hero) */
 .hero-phases {
   position: absolute;
   left: 0;
@@ -4082,7 +4048,6 @@ html[data-demo="1"] .devdock {
   opacity: 0.5;
 }
 
-/* ------------------------------------------------------------ data scope */
 .sc-summary {
   border-radius: 38px;
   padding: 26px 32px 24px;
@@ -4555,7 +4520,6 @@ html[data-demo="1"] .devdock {
   line-height: 1.25;
 }
 
-/* ------------------------------------------------------------ People & Access */
 .ac-head {
   display: flex;
   align-items: flex-start;
@@ -4914,7 +4878,6 @@ code,
   line-height: 1.45;
 }
 
-/* ------------------------------------------------------------ Add person sheet */
 .person-sheet {
   width: 640px;
   display: block;
@@ -5158,7 +5121,6 @@ code,
   font-weight: 600;
 }
 
-/* ------------------------------------------------------------ war room: roster-driven people, tasks */
 .person[data-active="0"] {
   opacity: 0.4;
 }
@@ -6171,7 +6133,6 @@ button.chip {
   }
 }
 
-/* ------------------------------------------------------------ overview: readiness strip */
 .ready {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -6298,7 +6259,6 @@ body[data-source="live"] .devdock {
   display: none;
 }
 
-/* ---- toasts */
 #toasts {
   position: fixed;
   left: 50%;
@@ -6350,7 +6310,6 @@ body[data-source="live"] .devdock {
     0 20px 50px -14px rgba(var(--safe-rgb), 0.35);
 }
 
-/* ---- the break-glass sheet */
 .join-sheet {
   width: 600px;
   display: block;
@@ -6544,7 +6503,6 @@ body[data-source="live"] .devdock {
   font-size: 13.5px;
 }
 
-/* ============================================================ integrations */
 .int-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));

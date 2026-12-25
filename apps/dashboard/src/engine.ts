@@ -1,7 +1,6 @@
 // Deterministic incident engine state + pure helpers. No DOM in here.
-// Script timings live in script.ts and are untouched by the UI rewrite.
+// Script timings live in script.ts.
 import {
-  AGENTS,
   AMBIENT_TEMPLATES,
   APPROVAL_AT,
   CANON_APPROVE,
@@ -21,7 +20,6 @@ export const VIEWS: View[] = ["overview", "incident", "warroom", "scope", "shell
 /** Floating panels that are not sheets: the "Isolated · out-of-band" popover. */
 export type Popover = "isolation";
 
-// ------------------------------------------------------------------ live mode seam
 // Scripted mode (the default, and ?demo=1) leaves LIVE.hooks null, so every function below runs exactly as it always did.
 // Live mode (live-engine.ts) installs the hooks: step and agent state, and the time to contain, then come from the
 // SpacetimeDB rows. The clock itself (S.started, S.r, S.A) is driven from the same rows by liveFrame(), so the 2D map,
@@ -119,7 +117,6 @@ export function ttc(): number | null {
   return cA + ((CONTAINED_AT - cA) * Math.max(0, u)) / ISOLATE_DUR;
 }
 
-// ------------------------------------------------------------------ steps
 export type StepState = "idle" | "pending" | "running" | "done";
 export function stepState(i: number): StepState {
   if (LIVE.hooks) return LIVE.hooks.stepState(i);
@@ -144,7 +141,6 @@ export function finalState(): FinalState {
 }
 export const stepsDone = () => STEPS.reduce((n, _s, i) => n + (stepState(i) === "done" ? 1 : 0), 0) + (finalState() === "done" ? 1 : 0);
 
-// ------------------------------------------------------------------ disclosures
 function autoOpen(key: string): boolean {
   const m = /^step:(\d+)$/.exec(key);
   if (!m) return false;
@@ -170,7 +166,6 @@ export function setOpen(key: string, open: boolean) {
   else S.open.set(key, open);
 }
 
-// ------------------------------------------------------------------ agents
 export interface AgentNow {
   text: string; // typed so far
   full: string;
@@ -207,9 +202,7 @@ export function agentNow(a: AgentDef): AgentNow {
     index: idx,
   };
 }
-export const agentById = (id: string) => AGENTS.find((a) => a.id === id)!;
 
-// ------------------------------------------------------------------ ambient signal lines
 export function ambientLine(k: number) {
   const host = `${"abcd"[k % 4]}${String(1 + Math.floor(hash(k, 3) * 32)).padStart(2, "0")}-gpu-${String(1 + Math.floor(hash(k, 5) * 16)).padStart(2, "0")}`;
   const tpl = AMBIENT_TEMPLATES[Math.floor(hash(k, 1) * AMBIENT_TEMPLATES.length)];

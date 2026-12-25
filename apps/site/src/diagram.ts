@@ -11,7 +11,6 @@ const ACTIONS = ["Isolate network", "Revoke credentials", "Cordon host", "Pause 
 const AGENTS = ["Sentry", "Triage", "Warden", "Scribe"];
 const OPERATORS = ["RK", "JT", "AL"];
 
-/* ── primitives ── */
 const group = (c: number, body: string) => `<g data-col style="--c:${c}">${body}</g>`;
 
 const text = (x: number, y: number, s: string, cls: string, anchor: "start" | "middle" | "end" = "start") =>
@@ -33,7 +32,6 @@ const pill = (x: number, y: number, w: number, h: number, label: string, cls = "
 const avatar = (cx: number, cy: number, initials: string) =>
   `<circle class="pill" cx="${cx}" cy="${cy}" r="13"/>` + text(cx, cy + 4.5, initials, "t-mut", "middle");
 
-/* ── wide layout: 1120 x 690 ── */
 function wide(): string {
   const W = 1120;
   const colTop = 56;
@@ -109,7 +107,6 @@ function wide(): string {
   </svg>`;
 }
 
-/* ── tall layout (phones): 340 x 1110 ── */
 function tall(): string {
   const W = 340;
   const half = 164;

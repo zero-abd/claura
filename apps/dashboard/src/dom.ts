@@ -31,7 +31,6 @@ export const setVar = (el: HTMLElement | null, k: string, v: string) => {
   if (el && el.style.getPropertyValue(k) !== v) el.style.setProperty(k, v);
 };
 
-// ---------------------------------------------------------------- springs
 // A damped spring (Apple's response + damping ratio) sampled into a CSS linear() easing,
 // so transitions get real spring curves, including overshoot, with no JS in the frame loop.
 export function springEasing(response: number, damping: number, samples = 56): { easing: string; duration: number } {
@@ -58,7 +57,6 @@ export function installSprings() {
   root.setProperty("--spring-pop-dur", `${lively.duration.toFixed(3)}s`);
 }
 
-// ---------------------------------------------------------------- disclosure
 /** Markup for an animated disclosure. State lives in engine.S.open / S.stepOv, keyed by `key`.
  *  `actions` is markup that sits beside the header (not inside it: a button cannot contain a button). */
 export function disc(key: string, head: string, body: string, cls = "", actions = ""): string {

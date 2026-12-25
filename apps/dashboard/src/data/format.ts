@@ -2,7 +2,6 @@
 import type { AssetStatus, Classification, NistPhase, OperatorRole, TaskStatus, Ts } from "./types";
 import { NIST_PHASES } from "./types";
 
-// ------------------------------------------------------------------ roles
 export const ROLE_LABEL: Record<OperatorRole, string> = {
   admin: "Admin",
   commander: "Incident Commander",
@@ -28,7 +27,6 @@ export const roleLabel = (r: string) => ROLE_LABEL[r as OperatorRole] ?? r;
 /** Roles that may approve an agent proposal (backend: approve() requires admin or commander). */
 export const canApprove = (r: OperatorRole) => r === "admin" || r === "commander";
 
-// ------------------------------------------------------------------ data-scope statuses
 export interface StatusMeta {
   label: string;
   /** short form for the summary line ("1 locked · 1 exfil suspected") */
@@ -48,7 +46,6 @@ export const STATUS: Record<AssetStatus, StatusMeta> = {
   restored: { label: "Restored", short: "restored", icon: "reset", gloss: "Was affected. Back in service and verified.", rank: 2 },
   evidence_preserved: { label: "Evidence preserved", short: "evidence preserved", icon: "seal", gloss: "Captured, hashed and held for the investigation.", rank: 3 },
 };
-export const statusLabel = (s: string) => STATUS[s as AssetStatus]?.label ?? s;
 /** statuses that need a person's attention right now */
 export const isAlertStatus = (s: AssetStatus) => s === "locked_ransomware" || s === "exfil_confirmed" || s === "exfil_suspected" || s === "accessed";
 export const isHardAlert = (s: AssetStatus) => s === "locked_ransomware" || s === "exfil_confirmed" || s === "exfil_suspected";
@@ -59,7 +56,6 @@ export const TASK_LABEL: Record<TaskStatus, string> = { open: "Open", doing: "In
 export const TASK_TONE: Record<TaskStatus, string> = { open: "idle", doing: "busy", done: "done" };
 export const nextTaskStatus = (s: TaskStatus): TaskStatus => (s === "open" ? "doing" : s === "doing" ? "done" : "open");
 
-// ------------------------------------------------------------------ NIST SP 800-61 phases
 export const PHASE: Record<NistPhase, { label: string; short: string; gloss: string }> = {
   detection_analysis: { label: "Detection and analysis", short: "Detect", gloss: "Confirm it is real, scope it, rate it." },
   containment: { label: "Containment", short: "Contain", gloss: "Stop it spreading. Preserve evidence." },
@@ -67,13 +63,11 @@ export const PHASE: Record<NistPhase, { label: string; short: string; gloss: str
   recovery: { label: "Recovery", short: "Recover", gloss: "Return systems to service and watch them." },
   post_incident: { label: "Post-incident", short: "Review", gloss: "Lessons learned and control changes." },
 };
-export const phaseIndex = (p: NistPhase) => NIST_PHASES.indexOf(p);
 export const phaseFromLabel = (label: string): NistPhase | null => {
   const l = label.trim().toLowerCase();
   return NIST_PHASES.find((p) => PHASE[p].label.toLowerCase() === l) ?? null;
 };
 
-// ------------------------------------------------------------------ time and numbers
 const TZ_OFFSET_H = -6; // facility local time, "CST"
 const pad = (n: number) => String(n).padStart(2, "0");
 const local = (ts: Ts) => new Date(ts + TZ_OFFSET_H * 3600_000);
@@ -82,8 +76,6 @@ export const fmtClock = (ts: Ts) => {
   const d = local(ts);
   return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
 };
-/** 02:14 */
-export const fmtHM = (ts: Ts) => fmtClock(ts).slice(0, 5);
 /** Nov 8, 02:14 */
 export const fmtDayTime = (ts: Ts) => {
   const d = local(ts);
@@ -138,7 +130,6 @@ export function scopeRange(status: AssetStatus, records: number): { text: string
   }
 }
 
-// ------------------------------------------------------------------ people
 export const initialsOf = (name: string) => {
   const t = name.trim();
   if (!t) return "?";

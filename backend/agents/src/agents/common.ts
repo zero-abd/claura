@@ -87,7 +87,6 @@ export async function runAgent(env: Env, spec: AgentSpec): Promise<AgentOutcome>
   const base = { agent: name, steps: 0, toolCalls: 0, malformed: 0, llmMs: 0, evalTokens: 0 };
   const pace = async () => { if (env.opts.scripted && env.opts.paceMs > 0) await sleep(env.opts.paceMs); };
 
-  // ---- scripted: no model at all -----------------------------------------
   if (env.opts.scripted) {
     await setState(env, name, spec.startStatus, spec.startThought, 'scripted');
     await spec.deterministic(pace);
@@ -95,7 +94,6 @@ export async function runAgent(env: Env, spec: AgentSpec): Promise<AgentOutcome>
     return { ...base, mode: 'scripted', note: 'canned text, no model' };
   }
 
-  // ---- model unavailable: whole agent is fallback ------------------------
   if (!env.llm) {
     log.warn(name, `FALLBACK: model unavailable (${env.modelUnavailable ?? 'unknown'}); using deterministic routine`);
     await setState(env, name, spec.startStatus, spec.startThought, 'fallback');
@@ -104,7 +102,6 @@ export async function runAgent(env: Env, spec: AgentSpec): Promise<AgentOutcome>
     return { ...base, mode: 'fallback', note: `model unavailable: ${env.modelUnavailable}` };
   }
 
-  // ---- Nemotron drives the tools ----------------------------------------
   await setState(env, name, spec.startStatus, spec.startThought, 'model');
   let loop: LoopResult;
   try {

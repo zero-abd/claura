@@ -94,7 +94,6 @@ export class ScriptedSource implements DataSource {
   private revoked = new Set<string>();
   private codeSeq = 0;
 
-  // ---------------------------------------------------------------- memo
   private cacheV = -1;
   private cache = new Map<string, unknown>();
   private memo<T>(key: string, fn: () => T): T {
@@ -117,7 +116,6 @@ export class ScriptedSource implements DataSource {
     return S.started ? EPOCH + Math.round(S.r * 1000) : EPOCH - 500;
   }
 
-  // ---------------------------------------------------------------- identity
   me(): Me {
     const p = C.PEOPLE[this.whoIdx];
     return { identity: hex64(p.name), name: p.name, title: p.title, role: p.role };
@@ -140,7 +138,6 @@ export class ScriptedSource implements DataSource {
     return null;
   }
 
-  // ---------------------------------------------------------------- people and access
   operators(): Operator[] {
     return this.memo("operators", () => {
       const people: Operator[] = C.PEOPLE.map((p) => {
@@ -250,7 +247,6 @@ export class ScriptedSource implements DataSource {
     return 1000 + this.codeSeq++;
   }
 
-  // ---------------------------------------------------------------- incident
   incident(): IncidentRow | null {
     return this.memo("incident", () => {
       if (!S.started) return null;
@@ -314,7 +310,6 @@ export class ScriptedSource implements DataSource {
     );
   }
 
-  // ---------------------------------------------------------------- war room
   messages(channel: ChannelId): Message[] {
     return this.memo(`msgs:${channel}`, () => {
       const base: Message[] = [];
@@ -389,7 +384,6 @@ export class ScriptedSource implements DataSource {
     });
   }
 
-  // ---------------------------------------------------------------- data scope
   assets(): DataAsset[] {
     return this.memo("assets", () => {
       const rows: DataAsset[] = [];

@@ -37,7 +37,6 @@ import type {
 import { NIST_PHASES } from "./types";
 import { PHASE, canApprove, roleLabel } from "./format";
 
-// ------------------------------------------------------------------ which server
 export interface LiveServer {
   id: "maincloud" | "local" | "custom";
   uri: string;
@@ -69,7 +68,6 @@ export function resolveServer(q: URLSearchParams): LiveServer {
   return { id, uri, db, label };
 }
 
-// ------------------------------------------------------------------ token storage (per server + database)
 const tokenKey = (s: LiveServer) => `claura.token:${s.uri}/${s.db}`;
 function readToken(key: string): string | undefined {
   try {
@@ -93,7 +91,6 @@ function forgetToken(key: string) {
   }
 }
 
-// ------------------------------------------------------------------ raw rows (what the bindings hand us)
 type Raw = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const TABLES = [
   "host",
@@ -231,7 +228,6 @@ export class LiveSource implements DataSource {
     this.canPersist = ok;
   }
 
-  // ================================================================ connection
   start() {
     this.stopped = false;
     if (!this.wire) this.connect();
@@ -346,7 +342,6 @@ export class LiveSource implements DataSource {
     return () => this.watchers.delete(fn);
   }
 
-  // ---- state the sheet and the indicator read
   linkState(): LinkState {
     return this.link;
   }
@@ -400,7 +395,6 @@ export class LiveSource implements DataSource {
     for (const fn of this.listeners) fn({ kind, text });
   }
 
-  // ================================================================ reading
   private all<T = Raw>(name: TableName): T[] {
     const c = this.conn;
     if (!c) return [];
@@ -426,7 +420,6 @@ export class LiveSource implements DataSource {
     return Date.now();
   }
 
-  // ---------------------------------------------------------------- identity and people
   me(): Me {
     return this.memo("me", () => {
       const o = this.operators().find((x) => x.identity === this.idHex);
@@ -489,7 +482,6 @@ export class LiveSource implements DataSource {
     });
   }
 
-  // ---------------------------------------------------------------- incident
   private latest(): Raw | null {
     return this.memo("latest", () => {
       let best: Raw | null = null;
@@ -616,7 +608,6 @@ export class LiveSource implements DataSource {
     });
   }
 
-  // ---------------------------------------------------------------- war room
   messages(channel: ChannelId): Message[] {
     return this.memo(`msgs:${channel}`, () =>
       this.all("message")
@@ -675,7 +666,6 @@ export class LiveSource implements DataSource {
     });
   }
 
-  // ---------------------------------------------------------------- scope
   /** Like the scripted source, the scope fills in when an incident opens (the module adopts the inventory then). */
   assets(): DataAsset[] {
     return this.memo("assets", () => {
@@ -699,7 +689,6 @@ export class LiveSource implements DataSource {
     });
   }
 
-  // ---------------------------------------------------------------- evidence
   /**
    * The module keeps no evidence files. What it does keep is an append-only record, so the console lists what it can
    * prove: the capture record (a SHA-256 of the proposal that ordered it) and the incident log (a SHA-256 of every entry
@@ -772,7 +761,6 @@ export class LiveSource implements DataSource {
     return this.slotDigest.get(slot) ?? null;
   }
 
-  // ================================================================ writing
   private incOrFail(): { id: bigint } | Result {
     const id = this.incId();
     return id === 0n ? fail("There is no open incident") : { id };
@@ -862,7 +850,6 @@ export class LiveSource implements DataSource {
     return out;
   }
 
-  // ---------------------------------------------------------------- join and approve
   /** Enroll this browser's identity with a break-glass code an admin handed over. The module consumes the code. */
   async enroll(code: string, name: string): Promise<Result> {
     const typed = code.trim();

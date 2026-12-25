@@ -24,13 +24,4 @@ export function hash(...n: number[]): number {
   return h / 4294967296;
 }
 
-// Smooth 1D value noise, seeded.
-export function noise(seed: number, x: number): number {
-  const i = Math.floor(x);
-  const f = x - i;
-  const s = f * f * (3 - 2 * f);
-  return lerp(hash(seed, i), hash(seed, i + 1), s);
-}
-
 export const fmtT = (s: number) => `T+${s.toFixed(1)}s`;
-export const fmtT2 = (s: number) => `T+${s.toFixed(2)}`;

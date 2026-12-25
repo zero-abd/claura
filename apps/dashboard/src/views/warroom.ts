@@ -141,7 +141,6 @@ export const warroom = {
     const v = d.version();
     const inc = d.incident();
 
-    // ---- brief
     const b = d.brief();
     if (b) {
       setText($("#wrStamp"), `${b.author} · updated ${fmtClock(b.updatedAt)}`);
@@ -157,7 +156,6 @@ export const warroom = {
       });
     }
 
-    // ---- channels + unread
     const sel = wr.selected;
     for (const c of CHANNELS) {
       const n = d.messages(c.id).length;
@@ -189,7 +187,6 @@ export const warroom = {
         .join(""),
     );
 
-    // ---- thread
     const ch = CHANNELS.find((c) => c.id === sel)!;
     setText($("#thName"), ch.id);
     setText($("#thBlurb"), ch.blurb);
@@ -227,12 +224,10 @@ export const warroom = {
       box.scrollTop = box.scrollHeight;
     }
 
-    // ---- data scope link
     const assets = d.assets();
     const flagged = assets.filter((a) => isAlertStatus(a.status)).length;
     setText($("#scVal"), assets.length ? `${flagged} flagged` : "none open");
 
-    // ---- tasks
     const tasks = d.tasks();
     const open = tasks.filter((t) => t.status !== "done").length;
     setText($("#tkVal"), tasks.length ? `${open} open` : "none");
@@ -242,7 +237,6 @@ export const warroom = {
         : `<p class="ob-note" style="margin:0">No open tasks.</p>`,
     );
 
-    // ---- decisions
     const decs = d.decisions();
     setText($("#dcVal"), `${decs.length} logged`);
     setHTML($("#dcList"), `d${v}:${pending}`, () => {

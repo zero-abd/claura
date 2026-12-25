@@ -9,7 +9,6 @@ export interface Timed {
   u?: number;
 }
 
-// ------------------------------------------------------------------ people
 export interface ScriptPerson {
   name: string;
   initials: string;
@@ -42,7 +41,6 @@ export const AGENT_IDENTITIES = [
 export const SEED_PENDING = { role: "legal" as OperatorRole, nameHint: "Outside counsel", createdBy: "RK", hoursAgo: 3 };
 export const CODE_TTL_HOURS = 24;
 
-// ------------------------------------------------------------------ messages
 export interface ScriptMessage extends Timed {
   ch: ChannelId;
   /** a person's name (RK) or an agent (Sentry) */
@@ -68,34 +66,29 @@ export const MESSAGES: ScriptMessage[] = [
   { ch: "#command", u: 2.4, who: "Triage", text: "Escape scope closed: 0 co-resident guests affected. Two data items stay open: FIN-02 (locked) and the billing database (accessed)." },
   { ch: "#command", u: 5.0, who: "Scribe", text: "Report INC-0419 filed: 20 entries, 1 human approval, 3 evidence files." },
 
-  // #legal
   { ch: "#legal", t: -1, who: "Scribe", system: true, text: "Counsel can see the live brief here. Nothing is open." },
   { ch: "#legal", t: 3.6, who: "JT", text: "Seen. Starting a notification assessment. Is any customer data involved?" },
   { ch: "#legal", t: 4.0, who: "Scribe", text: "Possibly. The billing database shows access in the window. Nothing is confirmed taken. The scope list has the detail and I will keep it current." },
   { ch: "#legal", u: 1.0, who: "JT", text: "Noted. I will treat the notification clocks as not started until materiality is decided." },
   { ch: "#legal", u: 3.0, who: "Scribe", text: "A draft timeline for counsel is attached to the brief." },
 
-  // #exec
   { ch: "#exec", t: -1, who: "Scribe", system: true, text: "Executives get short, plain-language updates here." },
   { ch: "#exec", t: 3.4, who: "CEO", text: "Are customers affected?" },
   { ch: "#exec", t: 3.9, who: "Scribe", text: "Not confirmed. The affected server's workloads moved to safe servers. One billing system shows access and we are checking whether anything was copied." },
   { ch: "#exec", u: 0.6, who: "CEO", text: "Understood. Update me every 30 minutes, and tell me the moment you know about the billing data." },
   { ch: "#exec", u: 3.0, who: "AL", text: "Containment held in the data center. The file share is still locked and IT is restoring from offline backup. I will brief the board chair once the root cause is confirmed." },
 
-  // #comms-pr
   { ch: "#comms-pr", t: -1, who: "Scribe", system: true, text: "Nothing to publish. A holding statement template is ready." },
   { ch: "#comms-pr", t: 4.2, who: "PR", text: "Do we need a public statement?" },
   { ch: "#comms-pr", t: 4.7, who: "Scribe", text: "Not yet. No customer data loss is confirmed. A holding statement is drafted and ready." },
   { ch: "#comms-pr", u: 1.4, who: "PR", text: "Holding statement approved internally. We are not publishing." },
 
-  // #vendors
   { ch: "#vendors", t: -1, who: "Scribe", system: true, text: "Vendor contacts are verified out-of-band." },
   { ch: "#vendors", t: 4.4, who: "AL", text: "Cloud vendor: please confirm the hypervisor patch status for the vGPU driver." },
   { ch: "#vendors", t: 5.0, who: "CV", text: "A fix is in the vGPU driver release and staged for review. Confirming the details now." },
   { ch: "#vendors", u: 2.8, who: "CV", text: "Confirmed: the patch closes this path. Waiting on your go to roll it out." },
 ];
 
-// ------------------------------------------------------------------ tasks and decisions
 export interface ScriptTask {
   key: number;
   title: string;
@@ -123,7 +116,6 @@ export const DECISIONS: ScriptDecision[] = [
   { key: 4, u: 0.0, by: "RK", text: "Quarantine b14-gpu-07 approved by RK" },
 ];
 
-// ------------------------------------------------------------------ the brief
 export type BriefStage = "quiet" | "detect" | "contain" | "scope" | "approval" | "quarantine" | "contained";
 export interface BriefDef {
   text: [string, string][];
@@ -218,7 +210,6 @@ export const STAGE_AT: Record<BriefStage, Timed> = {
   contained: { u: 2.0 },
 };
 
-// ------------------------------------------------------------------ data scope
 export interface ScriptAsset {
   id: number;
   name: string;
@@ -304,7 +295,6 @@ export const ASSETS: ScriptAsset[] = [
   },
 ];
 
-// ------------------------------------------------------------------ incident documentation
 export const CATEGORY = "Unauthorized access · guest-to-host escape";
 export interface ImpactStep extends Timed {
   functional: string;
@@ -378,7 +368,6 @@ export const PROPOSALS: ScriptProposal[] = [
   { id: 7, t: 5.5, agent: "Warden", action: "quarantine_host", target: "b14-gpu-07", reason: "qemu on this host spawned a shell after a DMA fault.", reversible: true, mode: "approval" },
 ];
 
-// ------------------------------------------------------------------ evidence
 export interface ScriptEvidence extends Omit<EvidenceItem, "collectedAt" | "custody"> {
   landT: number;
   custody: (Timed & { who: string; action: string })[];
