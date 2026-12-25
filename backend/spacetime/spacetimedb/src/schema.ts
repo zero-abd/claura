@@ -18,9 +18,7 @@ import {
   type ReducerCtx,
 } from 'spacetimedb/server';
 
-// ---------------------------------------------------------------------------
 // Fleet + incident response (the original tables, now private stores)
-// ---------------------------------------------------------------------------
 
 export const hostTable = table(
   { name: 'host_store' },
@@ -73,7 +71,6 @@ export const incidentTable = table(
     /** None (undefined on TS clients) until the incident is contained. */
     contained_at: t.option(t.timestamp()),
     blast_score: t.f64(),
-    // ---- NIST SP 800-61 documentation fields ----
     /** Incident category (NIST 800-61 attack vectors / categories), free text. */
     category: t.string(),
     /** detection_analysis | containment | eradication | recovery | post_incident */
@@ -164,10 +161,6 @@ export const reportTable = table(
   }
 );
 
-// ---------------------------------------------------------------------------
-// Access control
-// ---------------------------------------------------------------------------
-
 export const operatorTable = table(
   { name: 'operator_store' },
   {
@@ -196,9 +189,7 @@ export const enrollmentTable = table(
   }
 );
 
-// ---------------------------------------------------------------------------
 // War room: out-of-band communications and incident documentation
-// ---------------------------------------------------------------------------
 
 export const messageTable = table(
   { name: 'message_store' },

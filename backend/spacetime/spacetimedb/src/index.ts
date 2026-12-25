@@ -96,10 +96,6 @@ function assertNameFree(ctx: Ctx, name: string, role: string, except?: OperatorR
   }
 }
 
-// ---------------------------------------------------------------------------
-// Lifecycle
-// ---------------------------------------------------------------------------
-
 /**
  * A freshly published (or cleared) database comes up seeded, and the PUBLISHER becomes the first
  * admin ("Owner"). init only runs on a fresh publish, so there is no way to claim admin later.
@@ -115,10 +111,6 @@ export const init = spacetimedb.init(ctx => {
   });
   resetAndSeed(ctx, 'publisher');
 });
-
-// ---------------------------------------------------------------------------
-// Access control
-// ---------------------------------------------------------------------------
 
 /**
  * Join with a one-time code that an admin handed over out-of-band (in person, on paper, read over
@@ -244,9 +236,7 @@ export const set_stakeholder_verified = spacetimedb.reducer(
   }
 );
 
-// ---------------------------------------------------------------------------
 // Demo + agent reducers (role agent or admin)
-// ---------------------------------------------------------------------------
 
 /** Admin: wipe all incident data and reseed. Operators and enrollment codes are kept. */
 export const reset_demo = spacetimedb.reducer(ctx => {
@@ -534,9 +524,7 @@ export const file_report = spacetimedb.reducer(
   }
 );
 
-// ---------------------------------------------------------------------------
 // NIST SP 800-61 documentation: phase, classification, brief, decisions
-// ---------------------------------------------------------------------------
 
 /** Move the incident through the NIST lifecycle. Agents may only move forward; a commander or admin can set any phase. */
 export const set_incident_phase = spacetimedb.reducer(
@@ -617,9 +605,7 @@ export const record_decision = spacetimedb.reducer(
   }
 );
 
-// ---------------------------------------------------------------------------
 // War room: messages, tasks, scope
-// ---------------------------------------------------------------------------
 
 /**
  * Post to a channel. Any active operator whose role may use that channel (the author is read from the

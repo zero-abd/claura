@@ -54,8 +54,6 @@ function viewer(ctx: VCtx, roles: readonly string[]): OperatorRow | null {
   return op && op.active && roles.includes(op.role) ? op : null;
 }
 
-// ---- core only -------------------------------------------------------------
-
 export const host = spacetimedb.view({ name: 'host', public: true }, t.array(hostTable.rowType), ctx =>
   viewer(ctx, CORE) ? [...ctx.db.hostStore.iter()] : []
 );
@@ -88,8 +86,6 @@ export const incidentEvent = spacetimedb.view({ name: 'incident_event', public: 
   viewer(ctx, CORE) ? [...ctx.db.incidentEventStore.iter()] : []
 );
 
-// ---- core + legal / exec / comms -------------------------------------------
-
 export const incident = spacetimedb.view({ name: 'incident', public: true }, t.array(incidentTable.rowType), ctx =>
   viewer(ctx, INTERNAL) ? [...ctx.db.incidentStore.iter()] : []
 );
@@ -109,8 +105,6 @@ export const dataAsset = spacetimedb.view({ name: 'data_asset', public: true }, 
 export const report = spacetimedb.view({ name: 'report', public: true }, t.array(reportTable.rowType), ctx =>
   viewer(ctx, CORE_LEGAL) ? [...ctx.db.reportStore.iter()] : []
 );
-
-// ---- row-level rules -------------------------------------------------------
 
 export const message = spacetimedb.view({ name: 'message', public: true }, t.array(messageTable.rowType), ctx => {
   const op = viewer(ctx, ANY);

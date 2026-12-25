@@ -84,20 +84,17 @@ fail_and_stop() {
 echo "Claura demo launcher"
 echo
 
-# ---------------------------------------------------------------- 1. tools
 command -v node >/dev/null || { bad "node not found on PATH"; exit 1; }
 NODE_MAJOR=$(node -p 'process.versions.node.split(".")[0]')
 [ "$NODE_MAJOR" -ge 20 ] || { bad "node $NODE_MAJOR is too old (need 20+)"; exit 1; }
 for t in curl lsof; do command -v "$t" >/dev/null || { bad "$t not found"; exit 1; }; done
 ok "node $(node -v), npm $(npm -v)"
 
-# ---------------------------------------------------------------- 2. already running?
 if [ "$WITH_GATEWAY" = 1 ] && is_ours gateway 'server.mjs'; then GW_RUNNING=1; else GW_RUNNING=0; fi
 if [ "$WITH_CONSOLE" = 1 ] && is_ours console 'vite.js preview'; then CON_RUNNING=1; else CON_RUNNING=0; fi
 [ "$WITH_GATEWAY" = 1 ] && [ "$GW_RUNNING" = 0 ] && rm -f "$RUN/gateway.pid"
 [ "$WITH_CONSOLE" = 1 ] && [ "$CON_RUNNING" = 0 ] && rm -f "$RUN/console.pid"
 
-# ---------------------------------------------------------------- 3. ports
 check_port() { # port label running
   local owner; owner=$(listener "$1")
   if [ -n "$owner" ] && [ "$3" = 0 ]; then
@@ -109,7 +106,6 @@ check_port() { # port label running
 [ "$WITH_GATEWAY" = 1 ] && check_port "$GW_PORT" gateway "$GW_RUNNING"
 [ "$WITH_CONSOLE" = 1 ] && check_port "$CONSOLE_PORT" console "$CON_RUNNING"
 
-# ---------------------------------------------------------------- 4. dependencies
 ensure_deps() { # dir label
   [ -f "$1/package.json" ] || return 0
   [ -d "$1/node_modules" ] && return 0
@@ -130,7 +126,6 @@ if [ "$WITH_CONSOLE" = 1 ]; then
   ensure_deps "$CONSOLE_DIR" console
 fi
 
-# ---------------------------------------------------------------- 5. Ollama + Nemotron
 if ! curl -fsS -m 3 "$OLLAMA_URL/api/tags" >"$RUN/ollama-tags.json" 2>/dev/null; then
   if [ "$START_OLLAMA" = 1 ]; then
     OLLAMA_BIN=$(command -v ollama || true); [ -x "$HOME/ollama/ollama" ] && OLLAMA_BIN=$HOME/ollama/ollama
@@ -154,7 +149,6 @@ else
 fi
 rm -f "$RUN/ollama-tags.json"
 
-# ---------------------------------------------------------------- 6. console build
 if [ "$WITH_CONSOLE" = 1 ] && [ "$CON_RUNNING" = 0 ]; then
   console_up_to_date() {
     [ -f "$CONSOLE_OUT/index.html" ] || return 1
@@ -182,7 +176,6 @@ if [ "$WITH_CONSOLE" = 1 ] && [ "$CON_RUNNING" = 0 ]; then
   fi
 fi
 
-# ---------------------------------------------------------------- 7. gateway (+ Secure Shell sshd targets)
 if [ "$WITH_GATEWAY" = 1 ]; then
   if [ "$GW_RUNNING" = 1 ]; then
     ok "gateway already running (pid $(pid_of gateway))"
@@ -199,7 +192,6 @@ if [ "$WITH_GATEWAY" = 1 ]; then
   fi
 fi
 
-# ---------------------------------------------------------------- 8. console (vite preview)
 if [ "$WITH_CONSOLE" = 1 ]; then
   if [ "$CON_RUNNING" = 1 ]; then
     ok "console already running (pid $(pid_of console))"
@@ -211,7 +203,6 @@ if [ "$WITH_CONSOLE" = 1 ]; then
   fi
 fi
 
-# ---------------------------------------------------------------- 9. backend reachability (informational)
 if curl -fsS -m 4 "$MAINCLOUD/v1/ping" >/dev/null 2>&1; then ok "Maincloud reachable: live mode will work"; else warn "Maincloud NOT reachable: use the local appliance (JUDGING.md, fallback 1) or the replay"; fi
 if curl -fsS -m 2 "$LOCAL_DB/v1/ping" >/dev/null 2>&1; then ok "local appliance is up on 127.0.0.1:3000 (the offline fallback is ready)"; else info "local appliance is not running; offline fallback: $BACKEND_DIR/scripts/appliance.sh"; fi
 

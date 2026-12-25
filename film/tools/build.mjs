@@ -42,7 +42,6 @@ const cfg = (await import(pathToFileURL(cfgPath).href + '?t=' + Date.now())).def
 const voFile = opt('--vo', cfg.vo?.json);
 if (!voFile || !fs.existsSync(voFile)) throw new Error(`VO timings not found: ${voFile} (set vo.json in ${path.basename(cfgPath)} or pass --vo)`);
 
-// ------------------------------------------------------------------ voice-over words
 function loadWords(file) {
   const j = JSON.parse(fs.readFileSync(file, 'utf8'));
   const fromChars = (chars) => {
@@ -112,7 +111,6 @@ function find(phrase, from, n = 0, where = '') {
   return hits[n];
 }
 
-// ------------------------------------------------------------------ scenes on the voice clock
 const LEAD = cfg.lead ?? 0.25;
 const TOTAL = r3(cfg.total ?? LAST.e + (cfg.tail ?? 3.5));
 const scenes = cfg.scenes.filter((s) => s.enabled !== false);
@@ -154,7 +152,6 @@ spans.forEach((sp, k) => {
   sp.toneTo = sp.sc.toneTo ?? sp.tone;
 });
 
-// ------------------------------------------------------------------ template expansion
 const read = (f) => fs.readFileSync(f, 'utf8');
 const COMMON = read('src/common.css');
 const KITJS = fs.existsSync('src/kit/kit.js') ? read('src/kit/kit.js') : '';
@@ -293,7 +290,6 @@ function still(src, t) {
   return out;
 }
 
-// ------------------------------------------------------------------ media durations (ffmpeg)
 const FFMPEG = process.env.FFMPEG || [path.join(process.env.HOME || '', 'repos/bulkhead-studio/bin/ffmpeg'), 'ffmpeg'].find((f) => f === 'ffmpeg' || fs.existsSync(f));
 const durCacheFile = 'review/.media-durations.json';
 const durCache = fs.existsSync(durCacheFile) ? JSON.parse(read(durCacheFile)) : {};
@@ -310,7 +306,6 @@ function mediaDuration(f) {
   return d;
 }
 
-// ------------------------------------------------------------------ captions
 function captionData() {
   const C = { enabled: true, maxWords: 6, maxChars: 40, pause: 0.32, hide: [], replace: {}, ...(cfg.captions === false ? { enabled: false } : cfg.captions) };
   if (!C.enabled || flag('--no-captions')) return null;
@@ -381,7 +376,6 @@ function captionData() {
   return G;
 }
 
-// ------------------------------------------------------------------ write scenes
 fs.mkdirSync('compositions', { recursive: true });
 fs.mkdirSync('review', { recursive: true });
 const manifestFile = 'compositions/.built.json';
@@ -482,7 +476,6 @@ function duckLane(d, clipStart, clipDur) {
   return JSON.stringify(lane).replace(/"/g, '&quot;');
 }
 
-// ------------------------------------------------------------------ audio: VO, music, SFX
 const audio = [];
 if (cfg.vo?.audio) {
   if (!fs.existsSync(cfg.vo.audio)) warn(`VO audio missing: ${cfg.vo.audio}`);
@@ -528,14 +521,12 @@ sfxList.forEach((x, i) => {
 });
 fs.writeFileSync(durCacheFile, JSON.stringify(durCache, null, 1));
 
-// ------------------------------------------------------------------ index.html
 const hosts = spans.map((sp, k) => `      <div id="${sp.id}" data-composition-id="${sp.id}" data-composition-src="compositions/${sp.id}.html" data-start="${sp.from}" data-duration="${sp.dur}" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:${k + 2}"></div>`).join('\n');
 const capHost = CAPS ? `      <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="${TOTAL}" data-track-index="5" data-track-kind="captions" data-width="1920" data-height="1080" style="z-index:900"></div>` : '';
 const rootCtx = { ...sceneCtx({ ...spans[0], id: 'main', k: -1, from: 0, sc: { cues: {} }, idx: 0, cut: TOTAL, dur: TOTAL }), ID: 'main', P: 'main-', D: TOTAL };
 const shell = expand(inline(read('src/index.html'), rootCtx, 'src/index.html'), rootCtx, 'src/index.html');
 fs.writeFileSync('index.html', shell.replace('<!--SCENES-->', hosts).replace('<!--CAPTIONS-->', capHost).replace('<!--AUDIO-->', audio.join('\n')).replace('<!--SFX-->', sfxTags.join('\n')).replace(/__TOTAL__/g, String(TOTAL)));
 
-// ------------------------------------------------------------------ report
 const cueReport = {};
 for (const sp of spans) {
   const ctx = sceneCtx(sp);

@@ -94,8 +94,6 @@ export function lerpChannels(a, b, k) {
   return o;
 }
 
-// ---------------------------------------------------------------- camera
-
 const rad = (d) => (d * Math.PI) / 180;
 /** Camera basis for an orthographic view: d points from the target toward the eye. */
 export function basis(az, el) {
@@ -183,8 +181,6 @@ export function lerpPose(a, b, k) {
     h: Math.exp(lerp(Math.log(a.h), Math.log(b.h), k)),
   };
 }
-
-// ---------------------------------------------------------------- tracks
 
 /** Sort keys by t (stable), fill defaults, and note which key owns the state timeline for each key. */
 export function normalizeTrack(track) {

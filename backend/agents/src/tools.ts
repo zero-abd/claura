@@ -51,8 +51,6 @@ export async function callTool(tools: Tool[], name: string, args: Record<string,
 
 const str = (description: string, extra: object = {}) => ({ type: 'string' as const, description, ...extra });
 
-// ---------------------------------------------------------------- Sentry ---
-
 export function sentryTools(env: Env): Tool[] {
   return [
     {
@@ -119,8 +117,6 @@ export function sentryTools(env: Env): Tool[] {
     },
   ];
 }
-
-// ---------------------------------------------------------------- Triage ---
 
 export function triageTools(env: Env, incidentId: bigint): Tool[] {
   return [
@@ -213,8 +209,6 @@ export function triageTools(env: Env, incidentId: bigint): Tool[] {
   ];
 }
 
-// ---------------------------------------------------------------- Warden ---
-
 export interface ProposalResult {
   proposal_id: string;
   action: string;
@@ -298,8 +292,6 @@ export function wardenTools(env: Env, incidentId: bigint): Tool[] {
     },
   ];
 }
-
-// ---------------------------------------------------------------- Scribe ---
 
 export function scribeTools(env: Env, incidentId: bigint): Tool[] {
   return [

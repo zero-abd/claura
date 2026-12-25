@@ -30,7 +30,6 @@ export function createFacility(target, opts = {}) {
   const bgOpt = opts.background ?? 'default';
   const transparent = bgOpt === 'transparent';
 
-  // ------------------------------------------------------------ canvas + renderer
   let canvas, container = null;
   if (target && target.tagName === 'CANVAS') canvas = target;
   else {
@@ -66,7 +65,6 @@ export function createFacility(target, opts = {}) {
     if (lastDraw) lastDraw();
   }
 
-  // ------------------------------------------------------------ drawing (pure given its arguments)
   let lastDraw = null;
   const camTmp = { eye: new THREE.Vector3(), tgt: new THREE.Vector3() };
   function applyPose(pose, offs) {
@@ -103,7 +101,6 @@ export function createFacility(target, opts = {}) {
   /** Resolves (in a microtask, no timers) once meshes are built and shaders are compiled. Resolves to the facility. */
   const ready = Promise.resolve().then(() => api);
 
-  // ------------------------------------------------------------ pure API
   /** Pure. Draws `state` at t seconds after entering it, with camera preset (or pose object) `cam`. */
   function renderAt(stateName, t = 0, cam = 'facility') {
     pause();
@@ -125,7 +122,6 @@ export function createFacility(target, opts = {}) {
     storyTrack: TL.storyTrack,
   };
 
-  // ------------------------------------------------------------ interactive mode (same pure functions, own clock)
   let keys = [{ t: 0, state: 'nominal', cam: 'facility' }];
   let now = 0, tsOrigin = null, raf = 0, running = false;
   let offs = { az: 0, el: 0, zoom: 1 }, offsAnim = null;
@@ -176,7 +172,6 @@ export function createFacility(target, opts = {}) {
   const getCamera = () => keys[keys.length - 1].cam;
   const getTime = () => now;
 
-  // ------------------------------------------------------------ picking, hover, selection
   const pickCbs = new Set(), hoverCbs = new Set();
   let hoverHost = null, selectHost = null;
   const redrawIfIdle = () => { if (!running && lastDraw) lastDraw(); };

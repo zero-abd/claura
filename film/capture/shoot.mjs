@@ -282,7 +282,6 @@ async function main() {
   env.framesRoot = o.framesDir ?? path.join(tmpRoot(), 'claura-cap-frames')
   fs.mkdirSync(env.framesRoot, { recursive: true })
 
-  // 1. the app under capture
   if (o.serve) {
     run.phase = 'serve'
     const i = o.serve.lastIndexOf(':')
@@ -294,7 +293,6 @@ async function main() {
     log(`dev server for ${dir} up at ${run.server.url} (pid ${run.server.pid})`)
   }
 
-  // 2. Chrome
   run.phase = 'chrome'
   const first = await import(pathToFileURL(o.shots[0]).href)
   const fm = first.meta ?? {}
@@ -310,7 +308,6 @@ async function main() {
     log(`launched isolated ${run.chrome.version} on port ${o.port} (pid ${run.chrome.pid}, profile ${path.basename(run.chrome.profile)})`)
   }
 
-  // 3. the shots
   const clips = []
   const failures = []
   for (const file of o.shots) {

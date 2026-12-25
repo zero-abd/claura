@@ -23,7 +23,6 @@ const check = (name, ok, info) => {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const write = (file, text) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); };
 
-// ------------------------------------------------------------------ fixtures
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'claura-gw-smoke-'));
 const alpha = path.join(tmp, 'alpha');
 const ints = path.join(tmp, 'integrations');
@@ -79,7 +78,6 @@ write(path.join(mocky, 'ui.js'), 'export default 1;\n');
 write(path.join(ints, 'notes', 'README.md'), 'not a feature');
 write(path.join(tmp, 'test.env'), `FAKE_SECRET_TOKEN=${SECRET}\nPLAIN_NAME=hello\n`);
 
-// ------------------------------------------------------------------ helpers
 const freePort = () => new Promise((resolve) => { const s = net.createServer().listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => resolve(p)); }); });
 
 function gatewayEnv(port, extra = {}) {
@@ -141,7 +139,6 @@ function upgrade(port, p, headers) {
 }
 const json = (r) => { try { return JSON.parse(r.body); } catch { return null; } };
 
-// ------------------------------------------------------------------ run
 const port = await freePort();
 const g = startGateway(gatewayEnv(port));
 try {

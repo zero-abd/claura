@@ -28,7 +28,6 @@ export function configure(o = {}) {
   Object.assign(CFG, o);
 }
 
-// ------------------------------------------------------------------ helpers
 const HASH_RE = /^[0-9a-f]{64}$/;
 const normHash = (v) => {
   const s = String(v ?? '').replace(/\s+/g, '').toLowerCase().replace(/^sha-?256:/, '');
@@ -68,7 +67,6 @@ async function http(method, path, body) {
   return data;
 }
 
-// ------------------------------------------------------------------ state + API
 const state = { status: 'loading', info: null, last: null };
 const listeners = new Set();
 
@@ -102,7 +100,6 @@ export async function verify(signature, { hash, label } = {}) {
   return http('GET', `/verify?${q}`);
 }
 
-// ------------------------------------------------------------------ the card
 const ICON = {
   copy: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 4.5V4a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 4v6.5A1.5 1.5 0 0 0 5 12h.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
   out: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4.5H5.5A1.5 1.5 0 0 0 4 6v8.5A1.5 1.5 0 0 0 5.5 16H14a1.5 1.5 0 0 0 1.5-1.5V12M11.5 4h4.5v4.5M16 4l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -402,7 +399,6 @@ export function open(container, opts = {}) {
   };
 }
 
-// ------------------------------------------------------------------ window.claura
 export const integration = {
   id: 'solana-anchor',
   version: VERSION,

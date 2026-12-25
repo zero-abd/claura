@@ -74,7 +74,6 @@ async function call(base, method, p, body, headers = {}) {
 }
 
 try {
-  // ---------------------------------------------------------------- A
   step('A. helpers');
   const H = sha256('claura smoke');
   check('normalizeHash accepts 64 hex, any case, sha256: prefix, whitespace', normalizeHash(H.toUpperCase()) === H && normalizeHash(`sha256:${H}`) === H && normalizeHash(`${H.slice(0, 32)}\n${H.slice(32)}`) === H);
@@ -88,7 +87,6 @@ try {
   check('parseMemo round-trips and rejects look-alikes', parseMemo(memo)?.hash === H && parseMemo(memo)?.label === 'ledger' && !parseMemo(`${memo}:x`) && !parseMemo(`x${memo}`) && !parseMemo('claura:a:sha256:xyz'));
   check('isSignature accepts a 64-byte base58 string, rejects junk', isSignature(b58encode(randomBytes(64))) && !isSignature('1'.repeat(88)) && !isSignature('mock-abc') && !isSignature(b58encode(randomBytes(32))));
 
-  // ---------------------------------------------------------------- B
   step('B. HTTP routes: real wallet, real devnet RPC (read only)');
   const app = express();
   app.disable('x-powered-by');
@@ -142,7 +140,6 @@ try {
     check('GET /anchors lists the mock anchor, flagged', r.json.anchors?.[0]?.mock === true && r.json.anchors[0].signature === m.signature, r.text);
   }
 
-  // ---------------------------------------------------------------- C
   step('C. devnet reads that need no funds');
   const web3 = await loadWeb3();
   const conn = makeConnection(web3, DEVNET_RPC);
@@ -174,7 +171,6 @@ try {
     note(`devnet reads skipped: ${String(e.message).slice(0, 160)}`);
   }
 
-  // ---------------------------------------------------------------- D
   step('D. live code path through an in-process fake RPC (nothing leaves this machine)');
   const chain = new Map();
   let slot = 300_000_000;
@@ -285,7 +281,6 @@ try {
   await broken.ready;
   check('a corrupt wallet file -> MOCK wallet-error, and the file content is not echoed', broken.status().reason === 'wallet-error' && !JSON.stringify(broken.status()).includes('do-not-echo') && !logLines.some((l) => l.includes('do-not-echo')));
 
-  // ---------------------------------------------------------------- E
   step('E. a REAL anchor on Solana devnet');
   await feat.refresh({ force: true });
   if (feat.mode() === 'live') {

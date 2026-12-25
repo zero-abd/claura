@@ -27,9 +27,7 @@ export async function say(
   }
 }
 
-// ---------------------------------------------------------------------------
 // Guard rails on what the model may tell stakeholders
-// ---------------------------------------------------------------------------
 
 /** Scope statuses that mean "data may have been touched": a text must never claim otherwise. */
 const AFFECTED = ['accessed', 'exfil_suspected', 'exfil_confirmed', 'locked_ransomware'];
@@ -112,9 +110,7 @@ export function plainify(text: string): string {
 const names = (assets: AssetRow[], ...statuses: string[]) =>
   assets.filter(a => statuses.includes(a.status)).map(a => a.name);
 
-// ---------------------------------------------------------------------------
 // NIST SP 800-61 impact classification (rule-based, from the scope board and the fleet)
-// ---------------------------------------------------------------------------
 
 export interface Classification {
   category: string;
@@ -179,9 +175,7 @@ export async function advancePhase(env: Env, inc: IncidentRow, phase: string): P
   }
 }
 
-// ---------------------------------------------------------------------------
 // Interim briefs (templates) for the moments the model should not be in the way
-// ---------------------------------------------------------------------------
 
 export async function writeInterimBrief(env: Env, inc: IncidentRow, stage: 'detect' | 'approval'): Promise<void> {
   const fresh = env.db.incidents().find(i => i.id === inc.id) ?? inc;
@@ -225,9 +219,7 @@ export async function writeInterimBrief(env: Env, inc: IncidentRow, stage: 'dete
   }
 }
 
-// ---------------------------------------------------------------------------
 // Facts block: what Scribe's model is allowed to talk about
-// ---------------------------------------------------------------------------
 
 export function factsBlock(env: Env, inc: IncidentRow): string {
   const i = env.db.incidents().find(x => x.id === inc.id) ?? inc;

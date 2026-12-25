@@ -137,7 +137,7 @@ export async function runToolLoop(cfg: LoopConfig): Promise<LoopResult> {
     if (remaining <= 0) return finish('deadline', `agent deadline of ${cfg.deadlineMs} ms exceeded`);
     res.steps = step;
 
-    // ---- model turn (one retry on a transient error) -----------------------
+    // model turn, retried once on a transient error
     let turn;
     for (let attempt = 1; ; attempt++) {
       try {
@@ -166,7 +166,6 @@ export async function runToolLoop(cfg: LoopConfig): Promise<LoopResult> {
     log.debug(`turn ${step} (${Math.round(turn.durationMs)} ms, ${turn.evalTokens} tok): ${content ? clip(content, 200) : '(no text)'} | calls: ${calls.map(c => c.function.name).join(', ') || 'none'}`);
     await cfg.hooks?.onModelTurn?.({ step, content, toolNames: calls.map(c => c.function.name), ms: turn.durationMs });
 
-    // ---- no tool calls: either finished or needs a nudge -------------------
     if (calls.length === 0) {
       if (cfg.isDone()) return finish('done', 'model finished and backend state is complete');
       if (cfg.salvageProse && content) {
@@ -188,7 +187,6 @@ export async function runToolLoop(cfg: LoopConfig): Promise<LoopResult> {
       return finish('no_tool_calls', 'model stopped calling tools before the task was complete');
     }
 
-    // ---- execute the batch -------------------------------------------------
     let good = 0;
     let bad = 0;
     for (const call of calls) {

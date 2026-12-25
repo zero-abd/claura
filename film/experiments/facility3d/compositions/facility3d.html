@@ -87,7 +87,6 @@
       { t: 4.9, state: "contained" },                             // sealed: the orb turns green
     ];
 
-    // ---------------------------------------------------------------- mount (fixed size, transparent, no UI)
     const stage = document.getElementById("f3-stage");
     const f = window.ClauraFacility.createFacility(stage, {
       look: "lumen",
@@ -116,7 +115,6 @@
     draw(T0); // first frame now; the runtime's first seek will repeat it
     window.__facility3d = { f, TRACK, draw, T0 }; // handle for tests
 
-    // ---------------------------------------------------------------- glass chip (plain GSAP, seekable)
     const tl = gsap.timeline({ paused: true });
     // chip in, then the status line follows the 3D state: nominal -> breach (1.4) -> awaiting approval (3.1) -> contained (6.2, as the orb goes green)
     tl.fromTo("#f3-chip", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.6, ease: "power4.out" }, 0.3);
