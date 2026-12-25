@@ -5,24 +5,14 @@
 // operator, voids unused codes it made, reset_demo as owner).
 //
 //   node tools/live-local-check.mjs [--port 4317] [--out shots]
-import { spawnSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { launchChrome, sleep } from "./cdp.mjs";
+import { BACKEND, SPACETIME as S, log, opt, sh } from "./cli.mjs";
 
-const args = process.argv.slice(2);
-const opt = (k, d) => {
-  const i = args.indexOf(`--${k}`);
-  return i >= 0 ? args[i + 1] : d;
-};
 const PORT = opt("port", "4317");
 const OUT = resolve(opt("out", "shots"));
-const BACKEND = "/Users/abd/repos/claura-backend";
-const S = "/Users/abd/.local/bin/spacetime";
 const NAME = "Test Local Commander";
-const t0 = Date.now();
-const log = (m) => console.log(`[+${((Date.now() - t0) / 1000).toFixed(1).padStart(5)}s] ${m}`);
-const sh = (cmd, a) => spawnSync(cmd, a, { encoding: "utf8", env: { ...process.env, NODE_USE_SYSTEM_CA: undefined } });
 const access = (...a) => sh(`${BACKEND}/scripts/access.sh`, ["--local", ...a]);
 const call = (reducer, ...a) => {
   const r = sh(S, ["call", "--server", "local", "claura", reducer, ...a.map((x) => (typeof x === "number" ? String(x) : JSON.stringify(x)))]);

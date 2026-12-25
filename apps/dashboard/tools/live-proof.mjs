@@ -13,18 +13,14 @@
 //      click on the approval sheet, then posts a War Room message from console B and finds it on A.
 //   5. compares the two consoles row by row, writes side-by-side screenshots to <out>/live-*.png.
 //   6. cleanup (unless --keep): revokes the test operators, resets the database as the owner, closes every Chrome, verifies.
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, openSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { launchChrome, sleep } from "./cdp.mjs";
+import { BACKEND, SPACETIME, args, log, opt, sh, t0 } from "./cli.mjs";
 
-const args = process.argv.slice(2);
-const opt = (k, d) => {
-  const i = args.indexOf(`--${k}`);
-  return i >= 0 ? args[i + 1] : d;
-};
 const flag = (k) => args.includes(`--${k}`);
 const PORT = opt("port", "4317");
 const N = Math.max(1, Math.min(2, parseInt(opt("consoles", "2"), 10)));
@@ -32,8 +28,6 @@ const OUT = resolve(opt("out", "shots"));
 const LOCAL = flag("local");
 const SCRIPTED = flag("scripted");
 const KEEP = flag("keep");
-const BACKEND = "/Users/abd/repos/claura-backend";
-const SPACETIME = "/Users/abd/.local/bin/spacetime";
 const SERVER = LOCAL ? "local" : "maincloud";
 const URL_ = `http://127.0.0.1:${PORT}/?live=1${LOCAL ? "&stdb=local" : ""}`;
 const NAMES = ["Test Commander A", "Test Commander B"];
@@ -41,9 +35,6 @@ const W = 1440;
 const H = 900;
 const TOUR = flag("tour");
 
-const t0 = Date.now();
-const log = (m) => console.log(`[+${((Date.now() - t0) / 1000).toFixed(1).padStart(5)}s] ${m}`);
-const sh = (cmd, a, o = {}) => spawnSync(cmd, a, { encoding: "utf8", env: { ...process.env, NODE_USE_SYSTEM_CA: undefined }, ...o });
 const access = (...a) => sh(ACCESS_SH, [...(LOCAL ? ["--local"] : []), ...a]);
 const ACCESS_SH = `${BACKEND}/scripts/access.sh`;
 
@@ -67,7 +58,6 @@ process.on("exit", () => {
   }
 });
 
-// ------------------------------------------------------------------ page-side helpers
 const OBSERVER = `(() => {
   if (window.__seen) return true;
   const seen = (window.__seen = {});
@@ -217,11 +207,9 @@ function finalCleanup(codes) {
   log(`reset_demo as owner: ${(r.stdout + r.stderr).replace(/\s+/g, " ").trim() || "ok"} (${n} test operator(s) revoked)`);
 }
 
-// ------------------------------------------------------------------ the run
 let runner = null;
 const codes = [];
 try {
-  // 1. fresh codes (memory only)
   for (let i = 0; i < N; i++) {
     const r = access("code", "commander", NAMES[i]);
     const code = (r.stdout || "").trim();
@@ -230,13 +218,11 @@ try {
   }
   log(`issued ${N} fresh commander code(s) as the CLI owner (never printed)`);
 
-  // 2. open and enroll the consoles
   const consoles = [];
   for (let i = 0; i < N; i++) consoles.push(await openConsole(i, codes[i]));
   const [A, B] = consoles;
   await shot("0-enrolled", consoles, `Two enrolled consoles, quiet room. Server: ${LOCAL ? "local appliance ws://127.0.0.1:3000" : "SpacetimeDB Maincloud"}`);
 
-  // 3. run the live incident
   const logFile = join(tmpdir(), `claura-proof-runner-${process.pid}.log`);
   const fd = openSync(logFile, "w");
   cleanups.push(() => rmSync(logFile, { force: true }));
@@ -250,7 +236,6 @@ try {
   });
   const runnerExit = new Promise((res) => runner.on("exit", (c) => res(c)));
 
-  // the consoles must see the incident appear, step by step
   const stepsDone = async (c) => (await c.state()).steps.filter((s) => s.endsWith(":done")).length;
   await A.page.until("claura.live.state().incident !== null", 120000, "A sees the incident");
   log(`A sees incident: ${JSON.stringify((await A.state()).incident)}`);
@@ -384,7 +369,6 @@ try {
     log("tour screenshots written");
   }
 
-  // 4. rows, row by row
   const snaps = [];
   for (const c of consoles) snaps.push(await c.ev(SNAP));
   const same = snaps.length === 2 ? snaps[0] === snaps[1] : true;
@@ -432,7 +416,6 @@ try {
     }
     writeFileSync(join(OUT, "live-run.json"), JSON.stringify({ at: new Date().toISOString(), server: SERVER, scripted: SCRIPTED, rows: counts, identical: same, shared: keys.length, onlyOne: only, skewMs: { median: p(0.5), p95: p(0.95), max: d[d.length - 1] }, skewExcludingStallsMs: typeof cleanStats === "undefined" ? null : cleanStats, commitToScreenMs: typeof latency === "undefined" ? null : latency, approvalMs: { A: tA, B: tB }, warRoomMs: skew }, null, 2) + "\n");
   }
-  const hexes = consoles.map((c) => c.identity);
 
   // a reload: the token persisted in localStorage, so A comes back as the same operator with no code, straight into the contained state
   {
@@ -458,9 +441,7 @@ try {
     await shot("6-after-reset", consoles, "After the owner's reset_demo, with both consoles still open: nothing to reload, both are back to the quiet room");
   }
 
-  // 6. cleanup
   await runCleanups();
-  void hexes;
   if (!KEEP) {
     finalCleanup(codes);
     codes.fill("");

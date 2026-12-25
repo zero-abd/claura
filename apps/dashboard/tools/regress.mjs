@@ -13,12 +13,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { launchChrome, sleep } from "./cdp.mjs";
+import { opt } from "./cli.mjs";
 
-const args = process.argv.slice(2);
-const opt = (k, d) => {
-  const i = args.indexOf(`--${k}`);
-  return i >= 0 ? args[i + 1] : d;
-};
 const PORT = opt("port", "4317");
 const OUT = resolve(opt("out", "regress-out"));
 const BASE = `http://127.0.0.1:${PORT}/?demo=1`;

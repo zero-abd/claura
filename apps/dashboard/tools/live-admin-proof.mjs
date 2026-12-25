@@ -7,30 +7,20 @@
 // Codes (the CLI-minted admin code, and the one C displays) are held in memory only and never printed. Cleans up after itself.
 //
 //   node tools/live-admin-proof.mjs [--port 4317] [--local] [--out shots]
-import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { launchChrome, sleep } from "./cdp.mjs";
+import { BACKEND, SPACETIME, args, log, opt, sh } from "./cli.mjs";
 
-const args = process.argv.slice(2);
-const opt = (k, d) => {
-  const i = args.indexOf(`--${k}`);
-  return i >= 0 ? args[i + 1] : d;
-};
 const PORT = opt("port", "4317");
 const LOCAL = args.includes("--local");
 const OUT = resolve(opt("out", "shots"));
-const BACKEND = "/Users/abd/repos/claura-backend";
-const SPACETIME = "/Users/abd/.local/bin/spacetime";
 const SERVER = LOCAL ? "local" : "maincloud";
 const URL_ = `http://127.0.0.1:${PORT}/?live=1${LOCAL ? "&stdb=local" : ""}`;
 const NAMES = ["Test Admin", "Test Responder", "Test Legal"];
 const W = 1440;
 const H = 900;
-const t0 = Date.now();
-const log = (m) => console.log(`[+${((Date.now() - t0) / 1000).toFixed(1).padStart(5)}s] ${m}`);
-const sh = (cmd, a) => spawnSync(cmd, a, { encoding: "utf8", env: { ...process.env, NODE_USE_SYSTEM_CA: undefined } });
 const access = (...a) => sh(`${BACKEND}/scripts/access.sh`, [...(LOCAL ? ["--local"] : []), ...a]);
 mkdirSync(OUT, { recursive: true });
 

@@ -10,19 +10,13 @@
 import { mkdirSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { launchChrome, sleep } from "./cdp.mjs";
+import { log, opt } from "./cli.mjs";
 import { startMockGateway } from "./mock-gateway.mjs";
 
-const args = process.argv.slice(2);
-const opt = (k, d) => {
-  const i = args.indexOf(`--${k}`);
-  return i >= 0 ? args[i + 1] : d;
-};
 const PORT = opt("port", "4317");
 const OUT = resolve(opt("out", "shots"));
 const GW = 8791;
 mkdirSync(OUT, { recursive: true });
-const t0 = Date.now();
-const log = (m) => console.log(`[+${((Date.now() - t0) / 1000).toFixed(1).padStart(5)}s] ${m}`);
 let ok = true;
 const check = (name, cond, extra = "") => {
   log(`${cond ? "PASS" : "FAIL"}  ${name}${extra ? `  (${extra})` : ""}`);

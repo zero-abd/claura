@@ -6,22 +6,16 @@
 // is loaded with ?demo=1 (hides the dev dock), and the script waits until the 3D stage reports 'mounted' (or gives up
 // after 15 s and shoots the 2D fallback) before it settles and captures. Chrome gets its own throwaway profile dir
 // and is always killed on exit. The debugging port is loopback-only.
-import { spawn } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { launchChrome, sleep } from "./cdp.mjs";
+import { args, opt } from "./cli.mjs";
 
-const args = process.argv.slice(2);
-const opt = (k, d) => {
-  const i = args.indexOf(`--${k}`);
-  return i >= 0 ? args[i + 1] : d;
-};
 const PORT = opt("port", "4317");
 const OUT = resolve(opt("out", "shots"));
 const ONLY = opt("only", "")
   .split(",")
   .filter(Boolean);
-const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const BASE = `http://127.0.0.1:${PORT}/`;
 const W = 1728;
 const H = 1080;
@@ -76,95 +70,11 @@ if (args.includes("--list")) {
   process.exit(0);
 }
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-async function launch() {
-  const dir = mkdtempSync(join(tmpdir(), "claura-shoot-"));
-  const proc = spawn(
-    CHROME,
-    [
-      "--headless=new",
-      `--user-data-dir=${dir}`,
-      "--remote-debugging-port=0",
-      "--remote-debugging-address=127.0.0.1",
-      "--use-angle=metal",
-      "--enable-gpu",
-      "--hide-scrollbars",
-      "--no-first-run",
-      "--no-default-browser-check",
-      "--disable-features=Translate,MediaRouter",
-      `--window-size=${W},${H}`,
-      "about:blank",
-    ],
-    { stdio: ["ignore", "ignore", "ignore"] },
-  );
-  const cleanup = () => {
-    try {
-      proc.kill("SIGKILL");
-    } catch {}
-    try {
-      rmSync(dir, { recursive: true, force: true });
-    } catch {}
-  };
-  process.on("exit", cleanup);
-  process.on("SIGINT", () => process.exit(130));
-  process.on("SIGTERM", () => process.exit(143));
-  // Chrome writes the chosen port to <profile>/DevToolsActivePort
-  let port = 0;
-  for (let i = 0; i < 100 && !port; i++) {
-    await sleep(100);
-    try {
-      port = parseInt(readFileSync(join(dir, "DevToolsActivePort"), "utf8").split("\n")[0], 10);
-    } catch {}
-  }
-  if (!port) throw new Error("Chrome did not start");
-  return { port, cleanup };
-}
-
-class CDP {
-  constructor(ws) {
-    this.ws = ws;
-    this.id = 0;
-    this.pending = new Map();
-    this.logs = [];
-    ws.addEventListener("message", (ev) => {
-      const m = JSON.parse(ev.data);
-      if (m.id && this.pending.has(m.id)) {
-        const { res, rej } = this.pending.get(m.id);
-        this.pending.delete(m.id);
-        m.error ? rej(new Error(m.error.message)) : res(m.result);
-      } else if (m.method === "Runtime.consoleAPICalled") {
-        const t = m.params.args.map((a) => a.value ?? a.description ?? "").join(" ");
-        if (m.params.type === "error" || m.params.type === "warning") this.logs.push(`${m.params.type}: ${t}`);
-      } else if (m.method === "Runtime.exceptionThrown") {
-        this.logs.push(`exception: ${m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text}`);
-      }
-    });
-  }
-  send(method, params = {}) {
-    const id = ++this.id;
-    this.ws.send(JSON.stringify({ id, method, params }));
-    return new Promise((res, rej) => this.pending.set(id, { res, rej }));
-  }
-  async eval(expression) {
-    const r = await this.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
-    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
-    return r.result.value;
-  }
-}
-
 async function main() {
   mkdirSync(OUT, { recursive: true });
-  const { port, cleanup } = await launch();
+  const chrome = await launchChrome({ width: W, height: H, dpr: 2 });
   try {
-    const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-    const page = targets.find((t) => t.type === "page");
-    const ws = new WebSocket(page.webSocketDebuggerUrl);
-    await new Promise((r) => ws.addEventListener("open", r, { once: true }));
-    const cdp = new CDP(ws);
-    await cdp.send("Page.enable");
-    await cdp.send("Runtime.enable");
-    await cdp.send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 2, mobile: false });
+    const cdp = await chrome.page();
 
     if (EVALS.length) {
       await cdp.send("Page.navigate", { url: `${BASE}?demo=1&${URL_ARG.replace(/^\?/, "")}` });
@@ -210,7 +120,6 @@ async function main() {
         console.log(resolve(SNAP));
       }
       if (cdp.logs.length) console.log("console:", cdp.logs.slice(0, 6).join(" | "));
-      ws.close();
       return;
     }
     const list = SHOTS.filter((s) => !ONLY.length || ONLY.includes(s.name));
@@ -238,9 +147,8 @@ async function main() {
       const errs = cdp.logs.filter((l) => !/favicon|Download the React DevTools/.test(l));
       console.log(`${file}${mounted ? "" : "  (2D fallback)"}${errs.length ? "\n   " + errs.slice(0, 4).join("\n   ") : ""}`);
     }
-    ws.close();
   } finally {
-    cleanup();
+    chrome.close();
   }
 }
 
